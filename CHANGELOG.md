@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`; a `vX.Y.Z` tag starts a release. The section for the tagged version goes into the GitHub Release and the Sparkle update window, so list items are written on a single line.
 
+## 1.1.14 - 2026-12-07
+
+### Fixed
+- The app icon has the standard macOS shape with transparent corners: no more white corners around it in the Dock and Finder on macOS Ventura, Sonoma and Sequoia.
+
 ## 1.1.13 - 2026-11-25
 
 ### Added
