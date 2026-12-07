@@ -988,6 +988,9 @@ const initCitySearch = () => {
     const list = document.getElementById('city-results');
     const status = document.getElementById('city-status');
     const locateBtn = document.getElementById('locate-btn');
+    // Закешированная разметка до поиска города (со старым <select>): без поиска,
+    // но остальная панель и часы работают.
+    if (!input || !list || !status || !locateBtn) return;
     const locateLabel = locateBtn.querySelector('span');
     const PLACEHOLDER = 'Search city';
 
@@ -1327,7 +1330,12 @@ const init = () => {
     // Кадр всегда непрозрачный (начинается с фона): композитору не нужно смешивать слой.
     ctx = canvas.getContext('2d', { alpha: false });
 
-    initUI();
+    // Часы должны пойти, даже если панель настроек не совпала с разметкой.
+    try {
+        initUI();
+    } catch (e) {
+        console.error(e);
+    }
 
     window.addEventListener('resize', requestRedraw);
     if (document.fonts) {

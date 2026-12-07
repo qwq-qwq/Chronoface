@@ -31,6 +31,9 @@ pipeline {
                                                   passwordVariable: 'AWS_SECRET_ACCESS_KEY')]) {
                     sh '''
                         echo "$GIT_COMMIT_SHORT" > "$SRC_DIR/.version"
+                        # Версия в адресах скрипта и стилей демо: новая разметка не получит из кеша старый JS.
+                        sed -i "s/?v=dev\\"/?v=$GIT_COMMIT_SHORT\\"/g" "$SRC_DIR/chronoface.html"
+                        grep -q "?v=$GIT_COMMIT_SHORT" "$SRC_DIR/chronoface.html"
                         aws --endpoint-url "$S3_ENDPOINT" s3 sync "$SRC_DIR/" "s3://$BUCKET/" --delete --exclude "appcast.xml" --exclude "downloads/*"
                     '''
                 }

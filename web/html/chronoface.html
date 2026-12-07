@@ -19,7 +19,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <!-- ?v=dev при деплое заменяется на коммит (Jenkinsfile): браузер не возьмёт из кеша
+         скрипт и стили от прошлой версии разметки. -->
+    <link rel="stylesheet" href="style.css?v=dev">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -133,6 +135,6 @@
         </a>
     </aside>
 
-    <script src="chronoface.js"></script>
+    <script src="chronoface.js?v=dev"></script>
 </body>
 </html>
