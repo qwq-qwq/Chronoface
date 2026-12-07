@@ -49,8 +49,19 @@
         </div>
 
         <section>
-            <label>City</label>
-            <select id="city-select"></select>
+            <label for="city-input">City</label>
+            <div class="city-row">
+                <input type="text" id="city-input" placeholder="Search city" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search"
+                       role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-results">
+                <button id="locate-btn" type="button" title="Use your browser location. City name from OpenStreetMap (Nominatim).">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 11l18-8-8 18-2-8-8-2z"/>
+                    </svg>
+                    <span>My Location</span>
+                </button>
+                <ul id="city-results" role="listbox" aria-label="Cities" hidden></ul>
+            </div>
+            <div id="city-status" role="status" hidden></div>
         </section>
 
         <div id="appearance-tabs">

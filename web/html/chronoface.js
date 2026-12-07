@@ -61,6 +61,8 @@ const LUME_COLORS = {
 
 // ─── Cities ────────────────────────────────────────────────────
 
+// Прежний фиксированный список городов: нужен только для миграции сохранённого
+// `cf-city` в `cf-location` и как место по умолчанию (Kyiv), как в Chronoface.app.
 const CITIES = [
     { name: 'Kyiv',         lat: 50.4501,  lon: 30.5234,   tz: 'Europe/Kyiv' },
     { name: 'Lviv',         lat: 49.8397,  lon: 24.0297,   tz: 'Europe/Kyiv' },
@@ -86,34 +88,89 @@ const CITIES = [
     { name: 'Brussels',     lat: 50.8503,  lon: 4.3517,    tz: 'Europe/Brussels' }
 ];
 
+// ─── Location ──────────────────────────────────────────────────
+
+const isValidTimeZone = (tz) => {
+    try {
+        new Intl.DateTimeFormat('en-US', { timeZone: tz });
+        return true;
+    } catch (e) {
+        return false;
+    }
+};
+
+// Старый движок может не знать свежий IANA-идентификатор (Europe/Kyiv) и бросает
+// RangeError прямо в отрисовке. Тогда берём поясное время по долготе: для восхода
+// и заката этого хватает.
+const safeTimeZone = (tz, lon) => {
+    if (typeof tz === 'string' && tz && isValidTimeZone(tz)) return tz;
+    const h = Math.max(-12, Math.min(12, Math.round(lon / 15)));
+    return h === 0 ? 'UTC' : `Etc/GMT${h > 0 ? '-' : '+'}${Math.abs(h)}`;
+};
+
+const parseLocation = (raw) => {
+    try {
+        const v = JSON.parse(raw);
+        if (v && typeof v.name === 'string' && v.name && Number.isFinite(v.lat) && Number.isFinite(v.lon)) {
+            return { name: v.name, lat: v.lat, lon: v.lon, tz: safeTimeZone(v.tz, v.lon) };
+        }
+    } catch (e) {}
+    return null;
+};
+
+// Место читается на каждом кадре (авторежим день/ночь): парсим только при смене.
+let locationCache = { raw: undefined, value: null };
+
 // ─── Settings (localStorage) ───────────────────────────────────
+
+// Смена любой настройки перерисовывает кадр сразу: Quartz иначе ждал бы
+// следующего шага стрелки до секунды.
+const store = (key, value) => {
+    localStorage.setItem(key, value);
+    requestRedraw();
+};
 
 const settings = {
     get theme()     { return localStorage.getItem('cf-theme') || 'turquoise'; },
-    set theme(v)    { localStorage.setItem('cf-theme', v); },
+    set theme(v)    { store('cf-theme', v); },
     get movement()  { return localStorage.getItem('cf-mvmt') || 'digital'; },
-    set movement(v) { localStorage.setItem('cf-mvmt', v); },
+    set movement(v) { store('cf-mvmt', v); },
     get nightMode() { return localStorage.getItem('cf-night') || 'night'; },
-    set nightMode(v){ localStorage.setItem('cf-night', v); },
+    set nightMode(v){ store('cf-night', v); },
     get lumeColor() { return localStorage.getItem('cf-lume') || 'cyan'; },
-    set lumeColor(v){ localStorage.setItem('cf-lume', v); },
+    set lumeColor(v){ store('cf-lume', v); },
     get glowIntensity() {
         const v = localStorage.getItem('cf-glow');
         return v !== null ? parseFloat(v) : 0.7;
     },
-    set glowIntensity(v) { localStorage.setItem('cf-glow', String(v)); },
-    get city()      { return localStorage.getItem('cf-city') || 'Kyiv'; },
-    set city(v)     { localStorage.setItem('cf-city', v); },
+    set glowIntensity(v) { store('cf-glow', String(v)); },
+    // Выбранное место: { name, lat, lon, tz }. Поиск и «My Location» пишут cf-location,
+    // а прежний cf-city (название из CITIES) читается, пока его не заменил выбор.
+    get location() {
+        const raw = localStorage.getItem('cf-location');
+        if (raw !== locationCache.raw) {
+            const legacy = CITIES.find(c => c.name === localStorage.getItem('cf-city')) || CITIES[0];
+            locationCache = {
+                raw,
+                value: (raw && parseLocation(raw))
+                    || Object.assign({}, legacy, { tz: safeTimeZone(legacy.tz, legacy.lon) })
+            };
+        }
+        return locationCache.value;
+    },
+    set location(v) {
+        store('cf-location', JSON.stringify({ name: v.name, lat: v.lat, lon: v.lon, tz: v.tz }));
+    },
     get showDate() {
         const v = localStorage.getItem('cf-date');
         return v !== null ? v === 'true' : true;
     },
-    set showDate(v) { localStorage.setItem('cf-date', String(v)); },
+    set showDate(v) { store('cf-date', String(v)); },
     get showTemp() {
         const v = localStorage.getItem('cf-temp');
         return v !== null ? v === 'true' : true;
     },
-    set showTemp(v) { localStorage.setItem('cf-temp', String(v)); }
+    set showTemp(v) { store('cf-temp', String(v)); }
 };
 
 // ─── Solar calculation (NOAA simplified) ───────────────────────
@@ -176,42 +233,164 @@ const getHourInTz = (tz) => {
     return h + m / 60;
 };
 
+// Авторежим спрашивают на каждом кадре, а солнце и Intl считаются дорого:
+// результат держим минуту (и до смены места), как nightModeCache в Chronoface.app.
+let nightModeCache = { minute: -1, location: null, value: false };
+
 const resolveNightMode = () => {
     const mode = settings.nightMode;
     if (mode === 'day') return false;
     if (mode === 'night') return true;
-    const city = CITIES.find(c => c.name === settings.city);
-    if (!city) return false;
-    const times = solarTimes(city.lat, city.lon, city.tz);
-    const hour = getHourInTz(city.tz);
-    return hour < times.sunrise || hour >= times.sunset;
+    const loc = settings.location;
+    const minute = Math.floor(Date.now() / 60000);
+    if (nightModeCache.minute !== minute || nightModeCache.location !== loc) {
+        const times = solarTimes(loc.lat, loc.lon, loc.tz);
+        const hour = getHourInTz(loc.tz);
+        nightModeCache = { minute, location: loc, value: hour < times.sunrise || hour >= times.sunset };
+    }
+    return nightModeCache.value;
 };
 
 // ─── Weather ───────────────────────────────────────────────────
 
-const weather = { temp: null, city: null, lastFetch: 0, fetching: false };
+// key: координаты, к которым относится temp; pending: координаты запроса в полёте.
+const weather = { temp: null, city: null, key: null, lastFetch: 0, pending: null };
+
+const resetWeather = () => {
+    weather.temp = null;
+    weather.city = null;
+    weather.key = null;
+    weather.lastFetch = 0;
+    weather.pending = null;
+};
 
 const fetchWeather = () => {
-    if (weather.fetching) return;
-    if (Date.now() - weather.lastFetch < 30 * 60 * 1000) return;
+    const loc = settings.location;
+    const key = `${loc.lat},${loc.lon}`;
+    if (weather.pending === key) return;
+    if (weather.key === key && Date.now() - weather.lastFetch < 30 * 60 * 1000) return;
 
-    const city = CITIES.find(c => c.name === settings.city);
-    if (!city) return;
-
-    weather.fetching = true;
-    weather.city = city.name;
-
-    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m`)
+    weather.pending = key;
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m`)
         .then(r => r.json())
         .then(data => {
-            if (data.current?.temperature_2m !== undefined) {
-                weather.temp = `${Math.round(data.current.temperature_2m)}\u00B0`;
+            // Пока ждали ответ, место сменили: температура уже не про него.
+            if (weather.pending !== key) return;
+            const t = data.current && data.current.temperature_2m;
+            if (typeof t === 'number') {
+                weather.temp = `${Math.round(t)}\u00B0`;
+                weather.city = loc.name;
+                weather.key = key;
                 weather.lastFetch = Date.now();
             }
         })
         .catch(() => {})
-        .finally(() => { weather.fetching = false; });
+        .finally(() => { if (weather.pending === key) weather.pending = null; });
 };
+
+// ─── City search ───────────────────────────────────────────────
+
+// Как CitySearchController в Chronoface.app: Open-Meteo geocoding (тот же сервис,
+// что и погода, без ключей), английские названия для подписи на циферблате.
+const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1';
+
+// Open-Meteo ищет по названиям на языке запроса: «Київ» находится только с uk.
+// Поэтому нелатинский запрос дублируем на языки браузера.
+const browserLanguages = () => {
+    const codes = [];
+    for (const id of navigator.languages || [navigator.language || '']) {
+        const code = id.split(/[-_]/)[0].toLowerCase();
+        if (code && code !== 'en' && !codes.includes(code)) codes.push(code);
+    }
+    return codes.slice(0, 2);
+};
+
+const parseMatch = (item, language) => {
+    if (typeof item.id !== 'number' || typeof item.name !== 'string' || !item.name
+        || !Number.isFinite(item.latitude) || !Number.isFinite(item.longitude)
+        || typeof item.timezone !== 'string') {
+        return null;
+    }
+    const detail = [item.admin1, item.country]
+        .filter(s => typeof s === 'string' && s && s !== item.name)
+        .join(', ');
+    return {
+        id: item.id,
+        location: { name: item.name, lat: item.latitude, lon: item.longitude, tz: item.timezone },
+        detail,
+        isEnglish: language === 'en'
+    };
+};
+
+// Резолвится списком до 8 мест или null, если не ответил ни один запрос (офлайн).
+const searchCities = (query, signal) => {
+    const nonLatin = /(?![\u0000-\u024F])\p{L}/u.test(query);
+    const languages = ['en'].concat(nonLatin ? browserLanguages() : []);
+    return Promise.all(languages.map(language => {
+        const params = new URLSearchParams({ name: query, count: '12', language, format: 'json' });
+        return fetch(`${GEOCODING_URL}/search?${params}`, { signal })
+            .then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            })
+            .then(data => (data.results || []).map(item => parseMatch(item, language)).filter(Boolean))
+            .catch(err => {
+                if (err.name === 'AbortError') throw err;
+                return null;
+            });
+    })).then(lists => {
+        if (lists.every(list => list === null)) return null;
+        // Один id приходит с разных языков, а одноимённые сёла одного региона
+        // в списке всё равно не отличить: оставляем первое.
+        const seenIds = new Set();
+        const seenLabels = new Set();
+        const unique = [];
+        for (const match of [].concat(...lists.filter(Boolean))) {
+            const label = `${match.location.name}|${match.detail}`;
+            if (seenIds.has(match.id) || seenLabels.has(label)) continue;
+            seenIds.add(match.id);
+            seenLabels.add(label);
+            unique.push(match);
+        }
+        return unique.slice(0, 8);
+    });
+};
+
+// Подпись на циферблате всегда английская, даже если место нашли по запросу
+// на другом языке.
+const resolveEnglishName = (match) =>
+    fetch(`${GEOCODING_URL}/get?id=${match.id}&language=en`)
+        .then(r => r.json())
+        .then(data => (typeof data.name === 'string' && data.name
+            ? Object.assign({}, match.location, { name: data.name })
+            : match.location))
+        .catch(() => match.location);
+
+// «My Location»: геопозиция браузера, название города через Nominatim (OpenStreetMap):
+// обратного геокодинга у Open-Meteo нет. Координаты округляются до ~1 км: точнее для
+// погоды и восхода не нужно, а наружу уходит меньше. Часовой пояс берём браузерный:
+// устройство находится в этом месте.
+const locateMe = () => new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000
+    });
+}).then(position => {
+    const lat = Math.round(position.coords.latitude * 100) / 100;
+    const lon = Math.round(position.coords.longitude * 100) / 100;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const fallback = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+    const params = new URLSearchParams({
+        format: 'jsonv2', lat: String(lat), lon: String(lon), zoom: '12', 'accept-language': 'en'
+    });
+    return fetch(`https://nominatim.openstreetmap.org/reverse?${params}`)
+        .then(r => r.json())
+        .then(data => {
+            const a = data.address || {};
+            return a.city || a.town || a.village || a.municipality || a.county || a.state || fallback;
+        })
+        .catch(() => fallback)
+        .then(name => ({ name, lat, lon, tz }));
+});
 
 // ─── Canvas state ──────────────────────────────────────────────
 
@@ -646,6 +825,60 @@ const drawTemperature = (W, H, text) => {
     }
 };
 
+// ─── Static layer ──────────────────────────────────────────────
+
+// Всё, что не движется между кадрами (фон, деления, цифры, окошко даты,
+// температура), рисуется один раз в offscreen-canvas, как staticLayer в
+// Chronoface.app: тени и свечение не пересчитываются на каждом кадре, а кадр
+// начинается с одного drawImage. Слой пересобирается при смене ключа.
+let staticLayer = null;
+let staticKey = '';
+// Растёт, когда догружается веб-шрифт (Jost там, где нет Futura): иначе
+// цифры остались бы в слое запасным шрифтом.
+let fontsVersion = 0;
+
+const drawStaticLayer = (W, H, dpr, cx, cy, R, now) => {
+    const key = [
+        canvas.width, canvas.height, settings.theme, settings.lumeColor, glow, nightMode,
+        settings.showDate ? now.getDate() : '-',
+        settings.showTemp ? `${weather.temp}|${weather.city}` : '-',
+        fontsVersion
+    ].join('|');
+
+    if (key !== staticKey) {
+        if (!staticLayer) staticLayer = document.createElement('canvas');
+        staticLayer.width = canvas.width;
+        staticLayer.height = canvas.height;
+        // Функции рисования пишут в общий ctx: на время сборки слоя подменяем его.
+        const mainCtx = ctx;
+        ctx = staticLayer.getContext('2d', { alpha: false });
+        try {
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.fillStyle = css(nightMode ? C(0, 0, 0) : theme.bg);
+            ctx.fillRect(0, 0, W, H);
+
+            drawMinuteTicks(cx, cy, R);
+            drawHourCapsules(cx, cy, R);
+            drawHourNumbers(cx, cy, R);
+            drawMinuteNumbers(cx, cy, R);
+
+            if (settings.showDate) {
+                drawDateWindow(cx, cy, R, now);
+            }
+            if (settings.showTemp && weather.temp) {
+                drawTemperature(W, H, weather.temp);
+            }
+        } finally {
+            ctx = mainCtx;
+        }
+        staticKey = key;
+    }
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(staticLayer, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+};
+
 // ─── Main draw ─────────────────────────────────────────────────
 
 const draw = () => {
@@ -653,11 +886,14 @@ const draw = () => {
     const W = canvas.clientWidth;
     const H = canvas.clientHeight;
 
-    if (canvas.width !== (W * dpr) | 0 || canvas.height !== (H * dpr) | 0) {
-        canvas.width = W * dpr;
-        canvas.height = H * dpr;
+    // Размер буфера целый: при дробном W * dpr прежнее сравнение было истинно
+    // всегда, и canvas пересоздавался на каждом кадре.
+    const bufW = Math.floor(W * dpr);
+    const bufH = Math.floor(H * dpr);
+    if (canvas.width !== bufW || canvas.height !== bufH) {
+        canvas.width = bufW;
+        canvas.height = bufH;
     }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const cx = W / 2;
     const cy = H / 2;
@@ -668,10 +904,9 @@ const draw = () => {
     glow = settings.glowIntensity;
     nightMode = resolveNightMode();
 
-    ctx.fillStyle = css(nightMode ? C(0, 0, 0) : theme.bg);
-    ctx.fillRect(0, 0, W, H);
-
     const now = new Date();
+    drawStaticLayer(W, H, dpr, cx, cy, R, now);
+
     const hours = now.getHours() % 12;
     const minutes = now.getMinutes();
     const seconds = now.getSeconds();
@@ -684,15 +919,6 @@ const draw = () => {
         default:           secVal = seconds + frac;
     }
 
-    drawMinuteTicks(cx, cy, R);
-    drawHourCapsules(cx, cy, R);
-    drawHourNumbers(cx, cy, R);
-    drawMinuteNumbers(cx, cy, R);
-
-    if (settings.showDate) {
-        drawDateWindow(cx, cy, R, now);
-    }
-
     const hourAngle   = ((hours + minutes / 60) / 12) * Math.PI * 2;
     const minuteAngle = ((minutes + secVal / 60) / 60) * Math.PI * 2;
     const secondAngle = (secVal / 60) * Math.PI * 2;
@@ -703,20 +929,243 @@ const draw = () => {
     drawSecondHand(cx, cy, secondAngle, R);
     drawSecondHandRing(cx, cy, R);
     drawAxisPin(cx, cy, R);
-
-    if (settings.showTemp && weather.temp) {
-        drawTemperature(W, H, weather.temp);
-    }
 };
 
 // ─── Animation loop ────────────────────────────────────────────
 
-const animate = () => {
-    draw();
-    requestAnimationFrame(animate);
+// Частота кадров по механизму, как в Chronoface.app: Quartz перерисовывается раз
+// в секунду, Mechanical на каждом из 8 шагов в секунду, а между шагами страница
+// спит на таймере. Плавный Digital идёт 30 кадров в секунду: ровно каждый второй
+// кадр на 60 Гц и каждый четвёртый на 120 Гц, без рывков от неровного шага.
+const STEP_MS = { quartz: 1000, mechanical: 125 };
+const DIGITAL_FRAME_MS = 1000 / 30;
+
+let frameId = 0;
+let stepTimer = 0;
+let lastFrameTs = -Infinity;
+let dirty = true;
+
+const scheduleFrame = () => {
+    if (!frameId) frameId = requestAnimationFrame(animate);
+};
+
+// Перерисовать на ближайшем кадре: смена настроек, размера окна, шрифта.
+const requestRedraw = () => {
+    dirty = true;
+    clearTimeout(stepTimer);
+    stepTimer = 0;
+    scheduleFrame();
+};
+
+const animate = (ts) => {
+    frameId = 0;
+    const step = STEP_MS[settings.movement];
+    if (step) {
+        draw();
+        dirty = false;
+        // +2 мс: проснуться уже после границы шага, а кадр выровняет rAF.
+        stepTimer = setTimeout(() => {
+            stepTimer = 0;
+            scheduleFrame();
+        }, step - (Date.now() % step) + 2);
+        return;
+    }
+    // Допуск 4 мс: метки rAF дрожат, без него кадры пропускались бы через раз.
+    if (dirty || ts - lastFrameTs >= DIGITAL_FRAME_MS - 4) {
+        draw();
+        dirty = false;
+        lastFrameTs = ts;
+    }
+    scheduleFrame();
 };
 
 // ─── Settings UI ───────────────────────────────────────────────
+
+// Поле города ведёт себя как в Chronoface.app: при фокусе очищается, а текущее
+// название уходит в placeholder; ↑/↓ листают результаты, Enter выбирает, Esc отменяет.
+const initCitySearch = () => {
+    const input = document.getElementById('city-input');
+    const list = document.getElementById('city-results');
+    const status = document.getElementById('city-status');
+    const locateBtn = document.getElementById('locate-btn');
+    const locateLabel = locateBtn.querySelector('span');
+    const PLACEHOLDER = 'Search city';
+
+    let current = settings.location;
+    let matches = [];
+    let selected = -1;
+    let debounce = null;
+    let controller = null;
+
+    input.value = current.name;
+
+    const showStatus = (text) => {
+        status.textContent = text;
+        status.hidden = !text;
+    };
+
+    const cancelSearch = () => {
+        clearTimeout(debounce);
+        debounce = null;
+        if (controller) {
+            controller.abort();
+            controller = null;
+        }
+    };
+
+    const hideResults = () => {
+        matches = [];
+        selected = -1;
+        list.hidden = true;
+        list.textContent = '';
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+    };
+
+    const select = (index) => {
+        selected = index;
+        list.querySelectorAll('[role="option"]').forEach((li, i) => {
+            li.classList.toggle('selected', i === index);
+            li.setAttribute('aria-selected', String(i === index));
+            if (i === index) li.scrollIntoView({ block: 'nearest' });
+        });
+        if (index >= 0) {
+            input.setAttribute('aria-activedescendant', `city-option-${index}`);
+        } else {
+            input.removeAttribute('aria-activedescendant');
+        }
+    };
+
+    const applyLocation = (location) => {
+        settings.location = location;
+        current = settings.location;
+        if (document.activeElement !== input) input.value = current.name;
+        resetWeather();
+        if (settings.showTemp) fetchWeather();
+    };
+
+    const pick = (index) => {
+        const match = matches[index];
+        if (!match) return;
+        // Сначала запоминаем выбор: blur подставит в поле уже его.
+        current = match.location;
+        input.blur();
+        (match.isEnglish ? Promise.resolve(match.location) : resolveEnglishName(match)).then(applyLocation);
+    };
+
+    const showResults = (emptyMessage) => {
+        list.textContent = '';
+        if (matches.length === 0) {
+            const li = document.createElement('li');
+            li.className = 'empty';
+            li.textContent = emptyMessage;
+            list.appendChild(li);
+        }
+        matches.forEach((match, i) => {
+            const li = document.createElement('li');
+            li.id = `city-option-${i}`;
+            li.setAttribute('role', 'option');
+            const name = document.createElement('span');
+            name.textContent = match.location.name;
+            li.appendChild(name);
+            if (match.detail) {
+                const detail = document.createElement('span');
+                detail.className = 'detail';
+                detail.textContent = match.detail;
+                li.appendChild(detail);
+            }
+            li.addEventListener('click', () => pick(i));
+            list.appendChild(li);
+        });
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+        select(matches.length ? 0 : -1);
+    };
+
+    const search = (query) => {
+        cancelSearch();
+        const request = new AbortController();
+        controller = request;
+        searchCities(query, request.signal).then(result => {
+            // Пока ждали ответ, запрос сменился или редактирование закончилось.
+            if (controller !== request || document.activeElement !== input) return;
+            controller = null;
+            matches = result || [];
+            showResults(result === null ? 'Search is unavailable offline' : 'No matching cities');
+        }).catch(() => {});
+    };
+
+    // Клик по списку не должен уводить фокус из поля: иначе blur спрячет список раньше click.
+    list.addEventListener('mousedown', e => e.preventDefault());
+
+    input.addEventListener('focus', () => {
+        input.placeholder = current.name;
+        input.value = '';
+        showStatus('');
+    });
+
+    input.addEventListener('blur', () => {
+        cancelSearch();
+        hideResults();
+        input.placeholder = PLACEHOLDER;
+        input.value = current.name;
+    });
+
+    input.addEventListener('input', () => {
+        cancelSearch();
+        const query = input.value.trim();
+        if (query.length < 2) {
+            hideResults();
+            return;
+        }
+        debounce = setTimeout(() => search(query), 300);
+    });
+
+    input.addEventListener('keydown', (e) => {
+        if (e.isComposing) return;
+        const hasResults = !list.hidden && matches.length > 0;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            if (!hasResults) return;
+            e.preventDefault();
+            const step = e.key === 'ArrowDown' ? 1 : -1;
+            select(Math.min(Math.max(selected + step, 0), matches.length - 1));
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (hasResults) {
+                pick(Math.max(selected, 0));
+                return;
+            }
+            // Ответ ещё не пришёл: ищем сразу.
+            const query = input.value.trim();
+            if (query.length >= 2) search(query);
+        } else if (e.key === 'Escape') {
+            // Esc отменяет ввод, а не закрывает панель настроек.
+            e.stopPropagation();
+            input.blur();
+        }
+    });
+
+    // Геолокация есть только в secure context (https, localhost).
+    if (!navigator.geolocation || !window.isSecureContext) {
+        locateBtn.hidden = true;
+        return;
+    }
+    locateBtn.addEventListener('click', () => {
+        locateBtn.disabled = true;
+        locateLabel.textContent = 'Locating…';
+        showStatus('');
+        locateMe()
+            .then(applyLocation, (err) => {
+                showStatus(err && err.code === 1
+                    ? 'Location access is blocked for this page. Allow it in the browser settings or search for your city.'
+                    : 'Your browser couldn\'t determine its location right now. Try again later or search for your city.');
+            })
+            .then(() => {
+                locateBtn.disabled = false;
+                locateLabel.textContent = 'My Location';
+            });
+    });
+};
 
 const initUI = () => {
     const panel = document.getElementById('panel');
@@ -835,22 +1284,7 @@ const initUI = () => {
         });
     });
 
-    // City dropdown
-    const citySelect = document.getElementById('city-select');
-    for (const city of CITIES) {
-        const opt = document.createElement('option');
-        opt.value = city.name;
-        opt.textContent = city.name;
-        if (city.name === settings.city) opt.selected = true;
-        citySelect.appendChild(opt);
-    }
-    citySelect.addEventListener('change', () => {
-        settings.city = citySelect.value;
-        weather.lastFetch = 0;
-        weather.temp = null;
-        weather.city = citySelect.value;
-        if (settings.showTemp) fetchWeather();
-    });
+    initCitySearch();
 
     // Checkboxes
     const showDateEl = document.getElementById('show-date');
@@ -890,9 +1324,18 @@ const initUI = () => {
 
 const init = () => {
     canvas = document.getElementById('clock');
-    ctx = canvas.getContext('2d');
+    // Кадр всегда непрозрачный (начинается с фона): композитору не нужно смешивать слой.
+    ctx = canvas.getContext('2d', { alpha: false });
 
     initUI();
+
+    window.addEventListener('resize', requestRedraw);
+    if (document.fonts) {
+        document.fonts.addEventListener('loadingdone', () => {
+            fontsVersion++;
+            requestRedraw();
+        });
+    }
 
     if (settings.showTemp) fetchWeather();
 
@@ -923,7 +1366,7 @@ const init = () => {
         });
     }
 
-    requestAnimationFrame(animate);
+    scheduleFrame();
 };
 
 document.addEventListener('DOMContentLoaded', init);

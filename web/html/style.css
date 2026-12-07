@@ -465,10 +465,21 @@ input[type="range"]::-moz-range-thumb {
     letter-spacing: 0;
 }
 
-/* Select */
+/* City search */
 
-#city-select {
-    width: 100%;
+[hidden] {
+    display: none !important;
+}
+
+.city-row {
+    position: relative;
+    display: flex;
+    gap: 6px;
+}
+
+#city-input {
+    flex: 1;
+    min-width: 0;
     padding: 7px 8px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -476,12 +487,98 @@ input[type="range"]::-moz-range-thumb {
     color: #ddd;
     font-size: 13px;
     font-family: inherit;
-    cursor: pointer;
     outline: none;
+    transition: border-color 0.2s;
 }
 
-#city-select option {
-    background: #1a1a1e;
+#city-input::placeholder {
+    color: #666;
+}
+
+#city-input:focus {
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+#locate-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 9px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    color: #999;
+    font-size: 12px;
+    font-family: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+#locate-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ccc;
+}
+
+#locate-btn:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+#locate-btn svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+}
+
+#city-results {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 5;
+    max-height: 260px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 4px 0;
+    list-style: none;
+    background: #1d1d21;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+#city-results li {
+    padding: 6px 10px;
+    font-size: 13px;
+    color: #ddd;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+#city-results li .detail {
+    margin-left: 6px;
+    font-size: 11px;
+    color: #777;
+}
+
+#city-results li.selected {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+#city-results li.empty {
+    color: #777;
+    cursor: default;
+}
+
+#city-status {
+    margin-top: 8px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #c9906f;
 }
 
 /* Toggles */
