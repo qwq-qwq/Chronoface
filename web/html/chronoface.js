@@ -61,8 +61,8 @@ const LUME_COLORS = {
 
 // ─── Cities ────────────────────────────────────────────────────
 
-// Прежний фиксированный список городов: нужен только для миграции сохранённого
-// `cf-city` в `cf-location` и как место по умолчанию (Kyiv), как в Chronoface.app.
+// Former fixed city list: only needed to migrate a saved `cf-city` to
+// `cf-location` and as the default place (Kyiv), as in Chronoface.app.
 const CITIES = [
     { name: 'Kyiv',         lat: 50.4501,  lon: 30.5234,   tz: 'Europe/Kyiv' },
     { name: 'Lviv',         lat: 49.8397,  lon: 24.0297,   tz: 'Europe/Kyiv' },
@@ -99,9 +99,9 @@ const isValidTimeZone = (tz) => {
     }
 };
 
-// Старый движок может не знать свежий IANA-идентификатор (Europe/Kyiv) и бросает
-// RangeError прямо в отрисовке. Тогда берём поясное время по долготе: для восхода
-// и заката этого хватает.
+// An older engine may not know a recent IANA id (Europe/Kyiv) and throws a
+// RangeError right inside rendering. Then fall back to the zone time by
+// longitude: good enough for sunrise and sunset.
 const safeTimeZone = (tz, lon) => {
     if (typeof tz === 'string' && tz && isValidTimeZone(tz)) return tz;
     const h = Math.max(-12, Math.min(12, Math.round(lon / 15)));
@@ -118,13 +118,13 @@ const parseLocation = (raw) => {
     return null;
 };
 
-// Место читается на каждом кадре (авторежим день/ночь): парсим только при смене.
+// The place is read on every frame (auto day/night): parse it only when it changes.
 let locationCache = { raw: undefined, value: null };
 
 // ─── Settings (localStorage) ───────────────────────────────────
 
-// Смена любой настройки перерисовывает кадр сразу: Quartz иначе ждал бы
-// следующего шага стрелки до секунды.
+// Any settings change redraws right away: otherwise Quartz would wait up to
+// a second for the next tick.
 const store = (key, value) => {
     localStorage.setItem(key, value);
     requestRedraw();
@@ -144,8 +144,8 @@ const settings = {
         return v !== null ? parseFloat(v) : 0.7;
     },
     set glowIntensity(v) { store('cf-glow', String(v)); },
-    // Выбранное место: { name, lat, lon, tz }. Поиск и «My Location» пишут cf-location,
-    // а прежний cf-city (название из CITIES) читается, пока его не заменил выбор.
+    // Selected place: { name, lat, lon, tz }. Search and "My Location" write cf-location;
+    // the former cf-city (a name from CITIES) is read until a new choice replaces it.
     get location() {
         const raw = localStorage.getItem('cf-location');
         if (raw !== locationCache.raw) {
@@ -233,8 +233,8 @@ const getHourInTz = (tz) => {
     return h + m / 60;
 };
 
-// Авторежим спрашивают на каждом кадре, а солнце и Intl считаются дорого:
-// результат держим минуту (и до смены места), как nightModeCache в Chronoface.app.
+// Auto mode is queried on every frame, and the sun and Intl math is costly: keep the
+// result for a minute (or until the place changes), like nightModeCache in Chronoface.app.
 let nightModeCache = { minute: -1, location: null, value: false };
 
 const resolveNightMode = () => {
@@ -253,7 +253,7 @@ const resolveNightMode = () => {
 
 // ─── Weather ───────────────────────────────────────────────────
 
-// key: координаты, к которым относится temp; pending: координаты запроса в полёте.
+// key: coordinates the temp belongs to; pending: coordinates of the request in flight.
 const weather = { temp: null, city: null, key: null, lastFetch: 0, pending: null };
 
 const resetWeather = () => {
@@ -274,7 +274,7 @@ const fetchWeather = () => {
     fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m`)
         .then(r => r.json())
         .then(data => {
-            // Пока ждали ответ, место сменили: температура уже не про него.
+            // The place changed while waiting: this temperature is no longer about it.
             if (weather.pending !== key) return;
             const t = data.current && data.current.temperature_2m;
             if (typeof t === 'number') {
@@ -290,12 +290,12 @@ const fetchWeather = () => {
 
 // ─── City search ───────────────────────────────────────────────
 
-// Как CitySearchController в Chronoface.app: Open-Meteo geocoding (тот же сервис,
-// что и погода, без ключей), английские названия для подписи на циферблате.
+// Like CitySearchController in Chronoface.app: Open-Meteo geocoding (the same service
+// as the weather, no keys), English names for the label on the dial.
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1';
 
-// Open-Meteo ищет по названиям на языке запроса: «Київ» находится только с uk.
-// Поэтому нелатинский запрос дублируем на языки браузера.
+// Open-Meteo matches names in the request language: "Київ" is found only with uk.
+// So a non-Latin query is repeated in the browser languages.
 const browserLanguages = () => {
     const codes = [];
     for (const id of navigator.languages || [navigator.language || '']) {
@@ -322,7 +322,7 @@ const parseMatch = (item, language) => {
     };
 };
 
-// Резолвится списком до 8 мест или null, если не ответил ни один запрос (офлайн).
+// Resolves to a list of up to 8 places, or null if no request got an answer (offline).
 const searchCities = (query, signal) => {
     const nonLatin = /(?![\u0000-\u024F])\p{L}/u.test(query);
     const languages = ['en'].concat(nonLatin ? browserLanguages() : []);
@@ -340,8 +340,8 @@ const searchCities = (query, signal) => {
             });
     })).then(lists => {
         if (lists.every(list => list === null)) return null;
-        // Один id приходит с разных языков, а одноимённые сёла одного региона
-        // в списке всё равно не отличить: оставляем первое.
+        // The same id comes back from several languages, and same-named villages of one
+        // region can't be told apart in the list anyway: keep the first.
         const seenIds = new Set();
         const seenLabels = new Set();
         const unique = [];
@@ -356,8 +356,8 @@ const searchCities = (query, signal) => {
     });
 };
 
-// Подпись на циферблате всегда английская, даже если место нашли по запросу
-// на другом языке.
+// The label on the dial is always English, even when the place was found by a
+// query in another language.
 const resolveEnglishName = (match) =>
     fetch(`${GEOCODING_URL}/get?id=${match.id}&language=en`)
         .then(r => r.json())
@@ -366,10 +366,10 @@ const resolveEnglishName = (match) =>
             : match.location))
         .catch(() => match.location);
 
-// «My Location»: геопозиция браузера, название города через Nominatim (OpenStreetMap):
-// обратного геокодинга у Open-Meteo нет. Координаты округляются до ~1 км: точнее для
-// погоды и восхода не нужно, а наружу уходит меньше. Часовой пояс берём браузерный:
-// устройство находится в этом месте.
+// "My Location": browser geolocation, city name via Nominatim (OpenStreetMap), since
+// Open-Meteo has no reverse geocoding. Coordinates are rounded to ~1 km: weather and
+// sunrise need no more, and less leaves the device. The time zone is the browser's:
+// the device is at that place.
 const locateMe = () => new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(resolve, reject, {
         enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000
@@ -827,14 +827,14 @@ const drawTemperature = (W, H, text) => {
 
 // ─── Static layer ──────────────────────────────────────────────
 
-// Всё, что не движется между кадрами (фон, деления, цифры, окошко даты,
-// температура), рисуется один раз в offscreen-canvas, как staticLayer в
-// Chronoface.app: тени и свечение не пересчитываются на каждом кадре, а кадр
-// начинается с одного drawImage. Слой пересобирается при смене ключа.
+// Everything that doesn't move between frames (background, ticks, numbers, date
+// window, temperature) is drawn once into an offscreen canvas, like staticLayer in
+// Chronoface.app: shadows and glow aren't recomputed every frame, and a frame starts
+// with a single drawImage. The layer is rebuilt when its key changes.
 let staticLayer = null;
 let staticKey = '';
-// Растёт, когда догружается веб-шрифт (Jost там, где нет Futura): иначе
-// цифры остались бы в слое запасным шрифтом.
+// Bumped when a web font finishes loading (Jost where Futura is missing):
+// otherwise the layer would keep the numbers in the fallback font.
 let fontsVersion = 0;
 
 const drawStaticLayer = (W, H, dpr, cx, cy, R, now) => {
@@ -849,7 +849,7 @@ const drawStaticLayer = (W, H, dpr, cx, cy, R, now) => {
         if (!staticLayer) staticLayer = document.createElement('canvas');
         staticLayer.width = canvas.width;
         staticLayer.height = canvas.height;
-        // Функции рисования пишут в общий ctx: на время сборки слоя подменяем его.
+        // The drawing functions write to the shared ctx: swap it while building the layer.
         const mainCtx = ctx;
         ctx = staticLayer.getContext('2d', { alpha: false });
         try {
@@ -886,8 +886,8 @@ const draw = () => {
     const W = canvas.clientWidth;
     const H = canvas.clientHeight;
 
-    // Размер буфера целый: при дробном W * dpr прежнее сравнение было истинно
-    // всегда, и canvas пересоздавался на каждом кадре.
+    // Integer buffer size: with a fractional W * dpr the old comparison was always
+    // true, and the canvas was reallocated on every frame.
     const bufW = Math.floor(W * dpr);
     const bufH = Math.floor(H * dpr);
     if (canvas.width !== bufW || canvas.height !== bufH) {
@@ -933,10 +933,10 @@ const draw = () => {
 
 // ─── Animation loop ────────────────────────────────────────────
 
-// Частота кадров по механизму, как в Chronoface.app: Quartz перерисовывается раз
-// в секунду, Mechanical на каждом из 8 шагов в секунду, а между шагами страница
-// спит на таймере. Плавный Digital идёт 30 кадров в секунду: ровно каждый второй
-// кадр на 60 Гц и каждый четвёртый на 120 Гц, без рывков от неровного шага.
+// The frame rate follows the movement, as in Chronoface.app: Quartz redraws once a
+// second, Mechanical on each of its 8 steps per second, and between steps the page
+// sleeps on a timer. The smooth Digital runs at 30 fps: exactly every second frame
+// at 60 Hz and every fourth at 120 Hz, with no judder from uneven steps.
 const STEP_MS = { quartz: 1000, mechanical: 125 };
 const DIGITAL_FRAME_MS = 1000 / 30;
 
@@ -949,7 +949,7 @@ const scheduleFrame = () => {
     if (!frameId) frameId = requestAnimationFrame(animate);
 };
 
-// Перерисовать на ближайшем кадре: смена настроек, размера окна, шрифта.
+// Redraw on the next frame: settings, window size or font changed.
 const requestRedraw = () => {
     dirty = true;
     clearTimeout(stepTimer);
@@ -963,14 +963,14 @@ const animate = (ts) => {
     if (step) {
         draw();
         dirty = false;
-        // +2 мс: проснуться уже после границы шага, а кадр выровняет rAF.
+        // +2 ms: wake up just past the step boundary; rAF aligns the frame.
         stepTimer = setTimeout(() => {
             stepTimer = 0;
             scheduleFrame();
         }, step - (Date.now() % step) + 2);
         return;
     }
-    // Допуск 4 мс: метки rAF дрожат, без него кадры пропускались бы через раз.
+    // 4 ms tolerance: rAF timestamps jitter, without it every other frame would be skipped.
     if (dirty || ts - lastFrameTs >= DIGITAL_FRAME_MS - 4) {
         draw();
         dirty = false;
@@ -981,15 +981,15 @@ const animate = (ts) => {
 
 // ─── Settings UI ───────────────────────────────────────────────
 
-// Поле города ведёт себя как в Chronoface.app: при фокусе очищается, а текущее
-// название уходит в placeholder; ↑/↓ листают результаты, Enter выбирает, Esc отменяет.
+// The city field behaves as in Chronoface.app: on focus it clears and the current
+// name moves to the placeholder; ↑/↓ move through results, Enter picks, Esc cancels.
 const initCitySearch = () => {
     const input = document.getElementById('city-input');
     const list = document.getElementById('city-results');
     const status = document.getElementById('city-status');
     const locateBtn = document.getElementById('locate-btn');
-    // Закешированная разметка до поиска города (со старым <select>): без поиска,
-    // но остальная панель и часы работают.
+    // Cached markup from before city search (with the old <select>): no search,
+    // but the rest of the panel and the clock work.
     if (!input || !list || !status || !locateBtn) return;
     const locateLabel = locateBtn.querySelector('span');
     const PLACEHOLDER = 'Search city';
@@ -1050,7 +1050,7 @@ const initCitySearch = () => {
     const pick = (index) => {
         const match = matches[index];
         if (!match) return;
-        // Сначала запоминаем выбор: blur подставит в поле уже его.
+        // Remember the choice first: blur will put it into the field.
         current = match.location;
         input.blur();
         (match.isEnglish ? Promise.resolve(match.location) : resolveEnglishName(match)).then(applyLocation);
@@ -1090,7 +1090,7 @@ const initCitySearch = () => {
         const request = new AbortController();
         controller = request;
         searchCities(query, request.signal).then(result => {
-            // Пока ждали ответ, запрос сменился или редактирование закончилось.
+            // While waiting, the query changed or editing ended.
             if (controller !== request || document.activeElement !== input) return;
             controller = null;
             matches = result || [];
@@ -1098,7 +1098,7 @@ const initCitySearch = () => {
         }).catch(() => {});
     };
 
-    // Клик по списку не должен уводить фокус из поля: иначе blur спрячет список раньше click.
+    // A click on the list must not take focus from the field, or blur would hide the list before the click.
     list.addEventListener('mousedown', e => e.preventDefault());
 
     input.addEventListener('focus', () => {
@@ -1138,17 +1138,17 @@ const initCitySearch = () => {
                 pick(Math.max(selected, 0));
                 return;
             }
-            // Ответ ещё не пришёл: ищем сразу.
+            // No answer yet: search right away.
             const query = input.value.trim();
             if (query.length >= 2) search(query);
         } else if (e.key === 'Escape') {
-            // Esc отменяет ввод, а не закрывает панель настроек.
+            // Esc cancels typing instead of closing the settings panel.
             e.stopPropagation();
             input.blur();
         }
     });
 
-    // Геолокация есть только в secure context (https, localhost).
+    // Geolocation is only available in a secure context (https, localhost).
     if (!navigator.geolocation || !window.isSecureContext) {
         locateBtn.hidden = true;
         return;
@@ -1327,10 +1327,10 @@ const initUI = () => {
 
 const init = () => {
     canvas = document.getElementById('clock');
-    // Кадр всегда непрозрачный (начинается с фона): композитору не нужно смешивать слой.
+    // The frame is always opaque (it starts with the background): the compositor needn't blend it.
     ctx = canvas.getContext('2d', { alpha: false });
 
-    // Часы должны пойти, даже если панель настроек не совпала с разметкой.
+    // The clock must start even if the settings panel doesn't match the markup.
     try {
         initUI();
     } catch (e) {
