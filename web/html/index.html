@@ -1002,7 +1002,7 @@
         <div class="feature-card reveal">
             <div class="feature-number">3</div>
             <h3 class="feature-name">Movements</h3>
-            <p class="feature-desc">Quartz precision, mechanical sweep, or digital tick — choose the second-hand motion that matches your temperament.</p>
+            <p class="feature-desc">Quartz one-second ticks, an 8-beat mechanical sweep or a smooth digital glide: choose the second-hand motion that matches your temperament.</p>
         </div>
         <div class="feature-card reveal">
             <div class="feature-number">+1</div>
@@ -1077,7 +1077,7 @@
             <div class="movement-card reveal">
                 <canvas class="movement-canvas" id="mv-digital"></canvas>
                 <h3>Digital</h3>
-                <p>Silky-smooth continuous sweep. The precision of quartz crystal, rendered at 60fps.</p>
+                <p>Silky-smooth continuous sweep. The second hand glides around the dial without a single tick.</p>
             </div>
         </div>
     </section>
@@ -1568,16 +1568,17 @@
 
         // Calculate second-hand angle based on movement type
         let secAngle;
+        // Same motion as the screensaver and the live demo.
         if (mode === 'quartz') {
-            // Discrete 1-second jumps — classic quartz tick
+            // Discrete one-second jumps: classic quartz tick
             secAngle = (s / 60) * Math.PI * 2;
         } else if (mode === 'mechanical') {
-            // Smooth continuous sweep — high-beat calibre feel
-            secAngle = ((s + ms / 1000) / 60) * Math.PI * 2;
-        } else {
-            // 8 beats per second — like a 28,800 vph Swiss movement
+            // 8 beats per second, like a 28,800 vph Swiss movement
             const beats = s * 8 + Math.floor(ms / 125);
             secAngle = (beats / 480) * Math.PI * 2;
+        } else {
+            // Digital: smooth continuous sweep
+            secAngle = ((s + ms / 1000) / 60) * Math.PI * 2;
         }
 
         const lumeCol = C(0.004, 0.906, 1.0); // cyan
