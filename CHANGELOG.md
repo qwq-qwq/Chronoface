@@ -7,6 +7,11 @@ Versions follow `MAJOR.MINOR.PATCH`; a `vX.Y.Z` tag starts a release. The sectio
 ### Fixed
 - The app icon has the standard macOS shape with transparent corners: no more white corners around it in the Dock and Finder on macOS Ventura, Sonoma and Sequoia.
 
+### Website
+- Live demo: search for any city or press My Location to get its weather and automatic day and night mode, just like in the app.
+- Live demo uses far less CPU: the dial is drawn once and only the hands move, at the pace of the chosen movement.
+- Landing page: the Mechanical and Digital movement previews now move the same way as in the screen saver.
+
 ## 1.1.13 - 2026-11-25
 
 ### Added
