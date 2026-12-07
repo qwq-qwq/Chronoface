@@ -84,6 +84,8 @@ Chronoface/
   Chronoface.xcodeproj/             # Xcode project
 web/html/                           # web demo + landing (mirrors the Swift rendering)
 generate_thumbnail.swift            # regenerates thumbnail.png from the native drawing code
+generate_icon.swift                 # regenerates the Chronoface.app icon set from app-icon-artwork.png
+app-icon-artwork.png                # full-bleed 1024x1024 source artwork for the app icon
 Jenkinsfile                         # CI/CD for the web version (chronoface.perek.rest)
 ```
 
@@ -96,6 +98,18 @@ swift generate_thumbnail.swift
 This re-renders `Chronoface/Chronoface/thumbnail.png` from the same drawing
 primitives the screen saver uses, so the System Settings preview always
 matches the current default theme.
+
+## Updating the app icon
+
+```sh
+swift generate_icon.swift
+```
+
+Clips `app-icon-artwork.png` to the macOS icon shape (an 824x824
+continuous-corner rounded rect on a 1024x1024 canvas, transparent margins,
+soft drop shadow) and writes every size of
+`Chronoface/ChronofaceApp/Assets.xcassets/AppIcon.appiconset`. Edit the
+artwork, not the generated PNGs.
 
 ## Regenerating marketing assets
 
