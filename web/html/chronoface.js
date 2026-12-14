@@ -879,6 +879,51 @@ const drawStaticLayer = (W, H, dpr, cx, cy, R, now) => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 };
 
+// ─── Page controls ─────────────────────────────────────────────
+
+// The settings, back and download buttons take their colours from the dial, so they stay
+// visible on light themes: tinted with the lume colour at night, theme ink (the numeral
+// colour) by day. CSS variables, rewritten only when the look changes.
+let chromeKey = '';
+
+const updateChrome = () => {
+    const key = nightMode ? `night|${settings.lumeColor}` : `day|${settings.theme}`;
+    if (key === chromeKey) return;
+    chromeKey = key;
+    const mix = (c, t) => C(c.r + (1 - c.r) * t, c.g + (1 - c.g) * t, c.b + (1 - c.b) * t);
+    let vars;
+    if (nightMode) {
+        vars = {
+            '--cta-bg': withAlpha(lumeCol, 0.14),
+            '--cta-border': withAlpha(lumeCol, 0.35),
+            '--cta-bg-hover': withAlpha(lumeCol, 0.24),
+            '--cta-border-hover': withAlpha(lumeCol, 0.55),
+            '--cta-fg': mix(lumeCol, 0.55),
+            '--ui-fg': gray(1),
+            '--ui-bg': gray(1, 0.08),
+            '--ui-border': gray(1, 0.1),
+            '--ui-bg-hover': gray(1, 0.18),
+            '--ui-border-hover': gray(1, 0.25)
+        };
+    } else {
+        const ink = withAlpha(theme.num, 1);
+        vars = {
+            '--cta-bg': ink,
+            '--cta-border': ink,
+            '--cta-bg-hover': ink,
+            '--cta-border-hover': ink,
+            '--cta-fg': theme.bg,
+            '--ui-fg': ink,
+            '--ui-bg': withAlpha(ink, 0.08),
+            '--ui-border': withAlpha(ink, 0.18),
+            '--ui-bg-hover': withAlpha(ink, 0.16),
+            '--ui-border-hover': withAlpha(ink, 0.3)
+        };
+    }
+    const style = document.body.style;
+    for (const name in vars) style.setProperty(name, css(vars[name]));
+};
+
 // ─── Main draw ─────────────────────────────────────────────────
 
 const draw = () => {
@@ -903,6 +948,7 @@ const draw = () => {
     lumeCol = LUME_COLORS[settings.lumeColor] || LUME_COLORS.cyan;
     glow = settings.glowIntensity;
     nightMode = resolveNightMode();
+    updateChrome();
 
     const now = new Date();
     drawStaticLayer(W, H, dpr, cx, cy, R, now);
@@ -1213,23 +1259,28 @@ const initUI = () => {
     const syncFromSettings = () => {
         const mode = settings.nightMode;
         autoCheckbox.checked = mode === 'auto';
-        switchTab(mode === 'day' ? 'day' : 'night');
+        // In Auto the open tab is the mode the clock shows right now.
+        const night = mode === 'auto' ? resolveNightMode() : mode === 'night';
+        switchTab(night ? 'night' : 'day');
     };
     syncFromSettings();
 
+    // Picking Day or Night is an explicit choice and switches Auto off, as the
+    // Day / Night / Auto control in Chronoface.app does.
     tabs.forEach(tab => {
         tab.addEventListener('click', () => {
             const val = tab.dataset.tab;
             switchTab(val);
-            if (!autoCheckbox.checked) {
-                settings.nightMode = val;
-            }
+            autoCheckbox.checked = false;
+            settings.nightMode = val;
         });
     });
 
     autoCheckbox.addEventListener('change', () => {
         if (autoCheckbox.checked) {
             settings.nightMode = 'auto';
+            // Open the tab for the mode Auto shows now, so its settings are the ones on screen.
+            switchTab(resolveNightMode() ? 'night' : 'day');
         } else {
             const activeTab = document.querySelector('.tab-bar .tab.active').dataset.tab;
             settings.nightMode = activeTab;

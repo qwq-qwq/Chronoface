@@ -108,8 +108,9 @@ swift generate_icon.swift
 Clips `app-icon-artwork.png` to the macOS icon shape (an 824x824
 continuous-corner rounded rect on a 1024x1024 canvas, transparent margins,
 soft drop shadow) and writes every size of
-`Chronoface/ChronofaceApp/Assets.xcassets/AppIcon.appiconset`. Edit the
-artwork, not the generated PNGs.
+`Chronoface/ChronofaceApp/Assets.xcassets/AppIcon.appiconset`, plus the
+128 px `web/html/app-icon.png` used by the web demo's download buttons.
+Edit the artwork, not the generated PNGs.
 
 ## Regenerating marketing assets
 

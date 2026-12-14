@@ -9,7 +9,8 @@ import UniformTypeIdentifiers
 // the original one has opaque white corners). It is clipped to the macOS icon
 // shape from Apple's template: an 824x824 continuous-corner rounded rect
 // (radius 185.4) centred on a 1024x1024 canvas, with transparent margins and a
-// soft drop shadow. Then every size listed in the asset catalog is written.
+// soft drop shadow. Then every size listed in the asset catalog is written,
+// plus a 128 px copy for the web demo (web/html/app-icon.png).
 //
 // Run from the repository root:  swift generate_icon.swift
 
@@ -153,3 +154,14 @@ for entry in contents.images {
     writePNG(image, to: iconSetPath + "/" + filename)
     print("\(filename): \(pixels)x\(pixels)")
 }
+
+// MARK: - Web copy
+
+// The web demo shows the same icon next to its download buttons (at most 48 pt, so 128 px is enough).
+let webIconPath = "web/html/app-icon.png"
+let webPixels = 128
+let webContext = makeContext(size: webPixels, colorSpace: colorSpace)
+webContext.draw(master, in: CGRect(x: 0, y: 0, width: webPixels, height: webPixels))
+guard let webIcon = webContext.makeImage() else { fatalError("Cannot render \(webIconPath)") }
+writePNG(webIcon, to: webIconPath)
+print("\(webIconPath): \(webPixels)x\(webPixels)")
