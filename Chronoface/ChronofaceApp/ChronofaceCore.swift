@@ -165,6 +165,8 @@ struct Theme {
     let handShadow: NSColor
     let centerDot: NSColor
     let secondHand: NSColor
+    /// Цвет полоски люма поверх стрелок и отметок вместе с прозрачностью (nil = считается от цвета стрелок).
+    var lumeStrip: NSColor? = nil
 
     static func named(_ name: ThemeName) -> Theme {
         switch name {
@@ -173,11 +175,13 @@ struct Theme {
                 background: NSColor(displayP3Red: 1.0, green: 1.0, blue: 1.0, alpha: 1.0),
                 tickColor: NSColor(white: 0.15, alpha: 1.0),
                 numberColor: NSColor(white: 0.15, alpha: 1.0),
-                handColor: NSColor(white: 0.98, alpha: 1.0),
+                // Стальные стрелки и отметки со светлой полоской: почти белые на белом фоне держались только на тени.
+                handColor: NSColor(red: 0.66, green: 0.68, blue: 0.70, alpha: 1.0),
                 handHighlight: NSColor(white: 1.0, alpha: 0.6),
-                handShadow: NSColor(white: 0.0, alpha: 0.15),
+                handShadow: NSColor(white: 0.0, alpha: 0.20),
                 centerDot: NSColor(white: 0.75, alpha: 1.0),
-                secondHand: NSColor(red: 0.80, green: 0.12, blue: 0.12, alpha: 1.0)
+                secondHand: NSColor(red: 0.80, green: 0.12, blue: 0.12, alpha: 1.0),
+                lumeStrip: NSColor(red: 0.90, green: 0.96, blue: 0.92, alpha: 0.55)
             )
         case .turquoise:
             return Theme(
@@ -1416,11 +1420,15 @@ class ChronofaceRendererView: NSView {
     ///   (затемнённый вариант accent для белого = серый, что не похоже на lume).
     /// - Для цветного accent: затемнённая версия accent в той же палитре.
     private var effectiveLumeStripColor: NSColor {
+        // Полоска темы действует, пока пользователь не задал свой accent.
+        if accentColor == nil, let strip = theme.lumeStrip {
+            return strip
+        }
         let base = effectiveAccentColor.usingColorSpace(.deviceRGB) ?? effectiveAccentColor
         if base.saturationComponent < 0.15 && base.brightnessComponent > 0.85 {
-            return NSColor(red: 0.78, green: 0.90, blue: 0.72, alpha: 1.0)
+            return NSColor(red: 0.78, green: 0.90, blue: 0.72, alpha: 0.275)
         }
-        return base.blended(withFraction: 0.35, of: .black) ?? base
+        return (base.blended(withFraction: 0.35, of: .black) ?? base).withAlphaComponent(0.275)
     }
 
     // Weather data
@@ -2536,7 +2544,7 @@ class ChronofaceRendererView: NSView {
             ctx.addLine(to: neckEnd)
             ctx.strokePath()
 
-            ctx.setStrokeColor(effectiveLumeStripColor.withAlphaComponent(0.275).cgColor)
+            ctx.setStrokeColor(effectiveLumeStripColor.cgColor)
             ctx.setLineWidth(width * 0.4)
             ctx.setLineCap(.round)
             ctx.move(to: bodyStart)
@@ -2708,12 +2716,12 @@ class ChronofaceRendererView: NSView {
             if i % 5 == 0 { continue }
 
             let angle = (CGFloat(i) / 60.0) * .pi * 2.0
-            let inner = polarToPoint(cx: cx, cy: cy, angle: angle, r: radius * 0.88)
+            let inner = polarToPoint(cx: cx, cy: cy, angle: angle, r: radius * 0.876)
             let outer = polarToPoint(cx: cx, cy: cy, angle: angle, r: radius * 0.92)
 
             let tickCol = isNightMode ? lumeColor.withAlphaComponent(0.2) : effectiveTickColor
             ctx.setStrokeColor(tickCol.cgColor)
-            ctx.setLineWidth(radius * 0.012)
+            ctx.setLineWidth(radius * 0.011)
             ctx.setLineCap(.round)
             ctx.move(to: inner)
             ctx.addLine(to: outer)
@@ -2724,11 +2732,12 @@ class ChronofaceRendererView: NSView {
     // MARK: - Hour capsule markers (3D raised effect)
 
     private func drawHourCapsules(ctx: CGContext, cx: CGFloat, cy: CGFloat, radius: CGFloat, lumeColor: NSColor) {
-        let capsuleWidth = radius * 0.04
-
         for i in 0..<12 {
+            // Отметки на 12, 3, 6 и 9 длиннее и чуть толще остальных восьми.
+            let isQuarter = i % 3 == 0
+            let capsuleWidth = radius * (isQuarter ? 0.038 : 0.036)
             let angle = (CGFloat(i) / 12.0) * .pi * 2.0
-            let inner = polarToPoint(cx: cx, cy: cy, angle: angle, r: radius * 0.78)
+            let inner = polarToPoint(cx: cx, cy: cy, angle: angle, r: radius * (isQuarter ? 0.78 : 0.805))
             let outer = polarToPoint(cx: cx, cy: cy, angle: angle, r: radius * 0.92)
 
             if isNightMode {
@@ -2767,7 +2776,7 @@ class ChronofaceRendererView: NSView {
                 ctx.restoreGState()
 
                 // Lume strip
-                ctx.setStrokeColor(effectiveLumeStripColor.withAlphaComponent(0.275).cgColor)
+                ctx.setStrokeColor(effectiveLumeStripColor.cgColor)
                 ctx.setLineWidth(capsuleWidth * 0.4)
                 ctx.setLineCap(.round)
                 ctx.move(to: inner)
@@ -2908,7 +2917,7 @@ class ChronofaceRendererView: NSView {
             ctx.strokePath()
 
             // Lume strip
-            ctx.setStrokeColor(effectiveLumeStripColor.withAlphaComponent(0.275).cgColor)
+            ctx.setStrokeColor(effectiveLumeStripColor.cgColor)
             ctx.setLineWidth(width * 0.4)
             ctx.setLineCap(.round)
             ctx.move(to: bodyStart)

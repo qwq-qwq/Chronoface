@@ -11,13 +11,17 @@ const luma = (c) => c.r * 0.299 + c.g * 0.587 + c.b * 0.114;
 
 // ─── Theme definitions ─────────────────────────────────────────
 
+// A theme may set its own strip (the lume strip over hands and marks); the default is LUME_STRIP.
+const LUME_STRIP = C(0.7805, 0.9020, 0.7220, 0.35);
+
 const THEME_ORDER = [
     'white', 'turquoise', 'glacier', 'ocean', 'tennis', 'signalBlue', 'salmon', 'yellow',
     'beige', 'pistachio', 'lavender', 'rose', 'skyBlue', 'cream', 'slate', 'noir'
 ];
 
 const THEMES = {
-    white:      { bg: C(1.0, 1.0, 1.0),       tick: gray(0.15),                 num: gray(0.15),                 hand: gray(0.98), shadow: gray(0, 0.15), dot: gray(0.75), sec: C(0.80, 0.12, 0.12) },
+    // White: steel hands and marks with a light strip; near-white ones were held on the white dial only by their shadow.
+    white:      { bg: C(1.0, 1.0, 1.0),       tick: gray(0.15),                 num: gray(0.15),                 hand: C(0.66, 0.68, 0.70), shadow: gray(0, 0.20), dot: gray(0.75), sec: C(0.80, 0.12, 0.12), strip: C(0.90, 0.96, 0.92, 0.55) },
     turquoise:  { bg: C(0.69, 0.89, 0.89),    tick: C(0.08, 0.24, 0.28),       num: C(0.08, 0.24, 0.28),       hand: gray(0.91), shadow: gray(0, 0.15), dot: gray(0.75), sec: C(0.80, 0.12, 0.12) },
     glacier:    { bg: C(0.659, 0.718, 0.749),  tick: C(0.12, 0.16, 0.20, 0.8), num: C(0.12, 0.16, 0.20),       hand: gray(0.91), shadow: gray(0, 0.15), dot: gray(0.75), sec: C(0.80, 0.12, 0.12) },
     ocean:      { bg: C(0.055, 0.125, 0.271),  tick: C(0.50, 0.88, 0.80, 0.7), num: C(0.50, 0.88, 0.80, 0.9),  hand: gray(0.93), shadow: gray(0, 0.4),  dot: gray(0.75), sec: C(0.80, 0.12, 0.12) },
@@ -427,11 +431,11 @@ const drawMinuteTicks = (cx, cy, R) => {
     for (let i = 0; i < 60; i++) {
         if (i % 5 === 0) continue;
         const angle = (i / 60) * Math.PI * 2;
-        const inner = polar(cx, cy, angle, R * 0.88);
+        const inner = polar(cx, cy, angle, R * 0.876);
         const outer = polar(cx, cy, angle, R * 0.92);
 
         ctx.strokeStyle = css(nightMode ? withAlpha(lumeCol, 0.2) : theme.tick);
-        ctx.lineWidth = R * 0.012;
+        ctx.lineWidth = R * 0.011;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(inner.x, inner.y);
@@ -441,11 +445,12 @@ const drawMinuteTicks = (cx, cy, R) => {
 };
 
 const drawHourCapsules = (cx, cy, R) => {
-    const w = R * 0.04;
-
     for (let i = 0; i < 12; i++) {
+        // The marks at 12, 3, 6 and 9 are longer and slightly thicker than the other eight.
+        const quarter = i % 3 === 0;
+        const w = R * (quarter ? 0.038 : 0.036);
         const angle = (i / 12) * Math.PI * 2;
-        const inner = polar(cx, cy, angle, R * 0.78);
+        const inner = polar(cx, cy, angle, R * (quarter ? 0.78 : 0.805));
         const outer = polar(cx, cy, angle, R * 0.92);
 
         if (nightMode) {
@@ -485,7 +490,7 @@ const drawHourCapsules = (cx, cy, R) => {
             ctx.stroke();
             ctx.restore();
 
-            ctx.strokeStyle = 'rgba(199,230,184,0.35)';
+            ctx.strokeStyle = css(theme.strip || LUME_STRIP);
             ctx.lineWidth = w * 0.4;
             ctx.lineCap = 'round';
             ctx.beginPath();
@@ -605,7 +610,7 @@ const drawHand = (cx, cy, angle, length, width, R) => {
         ctx.lineTo(neckEnd.x, neckEnd.y);
         ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(199,230,184,0.35)';
+        ctx.strokeStyle = css(theme.strip || LUME_STRIP);
         ctx.lineWidth = width * 0.4;
         ctx.lineCap = 'round';
         ctx.beginPath();

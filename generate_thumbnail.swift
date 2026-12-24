@@ -42,10 +42,10 @@ ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
 for i in 0..<60 {
     if i % 5 == 0 { continue }
     let angle = (CGFloat(i) / 60.0) * .pi * 2.0
-    let inner = polarToPoint(angle: angle, r: radius * 0.88)
+    let inner = polarToPoint(angle: angle, r: radius * 0.876)
     let outer = polarToPoint(angle: angle, r: radius * 0.92)
     ctx.setStrokeColor(tickColor.cgColor)
-    ctx.setLineWidth(radius * 0.012)
+    ctx.setLineWidth(radius * 0.011)
     ctx.setLineCap(.round)
     ctx.move(to: inner)
     ctx.addLine(to: outer)
@@ -53,10 +53,12 @@ for i in 0..<60 {
 }
 
 // Hour capsules
-let capsuleWidth = radius * 0.04
 for i in 0..<12 {
+    // The marks at 12, 3, 6 and 9 are longer and slightly thicker than the other eight.
+    let isQuarter = i % 3 == 0
+    let capsuleWidth = radius * (isQuarter ? 0.038 : 0.036)
     let angle = (CGFloat(i) / 12.0) * .pi * 2.0
-    let inner = polarToPoint(angle: angle, r: radius * 0.78)
+    let inner = polarToPoint(angle: angle, r: radius * (isQuarter ? 0.78 : 0.805))
     let outer = polarToPoint(angle: angle, r: radius * 0.92)
 
     ctx.saveGState()

@@ -1261,10 +1261,10 @@
             for (let i = 0; i < 60; i++) {
                 if (i % 5 === 0) continue;
                 const angle = (i / 60) * Math.PI * 2;
-                const inner = polar(cx, cy, angle, R * 0.88);
+                const inner = polar(cx, cy, angle, R * 0.876);
                 const outer = polar(cx, cy, angle, R * 0.92);
                 ctx.strokeStyle = css(withAlpha(lumeCol, 0.2));
-                ctx.lineWidth = R * 0.012;
+                ctx.lineWidth = R * 0.011;
                 ctx.lineCap = 'round';
                 ctx.beginPath();
                 ctx.moveTo(inner.x, inner.y);
@@ -1273,10 +1273,12 @@
             }
 
             // Hour capsules (night)
-            const capW = R * 0.04;
             for (let i = 0; i < 12; i++) {
+                // The marks at 12, 3, 6 and 9 are longer and slightly thicker than the other eight.
+                const quarter = i % 3 === 0;
+                const capW = R * (quarter ? 0.038 : 0.036);
                 const angle = (i / 12) * Math.PI * 2;
-                const inner = polar(cx, cy, angle, R * 0.78);
+                const inner = polar(cx, cy, angle, R * (quarter ? 0.78 : 0.805));
                 const outer = polar(cx, cy, angle, R * 0.92);
 
                 ctx.strokeStyle = css(gray(0.12, 0.6));
@@ -1410,10 +1412,10 @@
             for (let i = 0; i < 60; i++) {
                 if (i % 5 === 0) continue;
                 const angle = (i / 60) * Math.PI * 2;
-                const inner = polar(cx, cy, angle, R * 0.88);
+                const inner = polar(cx, cy, angle, R * 0.876);
                 const outer = polar(cx, cy, angle, R * 0.92);
                 ctx.strokeStyle = css(theme.tick);
-                ctx.lineWidth = R * 0.012;
+                ctx.lineWidth = R * 0.011;
                 ctx.lineCap = 'round';
                 ctx.beginPath();
                 ctx.moveTo(inner.x, inner.y);
@@ -1422,10 +1424,12 @@
             }
 
             // Hour capsules (day)
-            const capW = R * 0.04;
             for (let i = 0; i < 12; i++) {
+                // The marks at 12, 3, 6 and 9 are longer and slightly thicker than the other eight.
+                const quarter = i % 3 === 0;
+                const capW = R * (quarter ? 0.038 : 0.036);
                 const angle = (i / 12) * Math.PI * 2;
-                const inner = polar(cx, cy, angle, R * 0.78);
+                const inner = polar(cx, cy, angle, R * (quarter ? 0.78 : 0.805));
                 const outer = polar(cx, cy, angle, R * 0.92);
 
                 ctx.save();

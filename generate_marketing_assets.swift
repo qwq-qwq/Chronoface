@@ -21,6 +21,8 @@ struct MarketingTheme {
     let handShadow: NSColor
     let centerDot: NSColor
     let secondHand: NSColor
+    /// Lume strip over hands and marks, alpha included (nil = the default greenish strip).
+    var lumeStrip: NSColor? = nil
 }
 
 let secondHandRed = NSColor(displayP3Red: 0.80, green: 0.12, blue: 0.12, alpha: 1.0)
@@ -30,11 +32,12 @@ let THEMES: [MarketingTheme] = [
           background: NSColor(displayP3Red: 1.0, green: 1.0, blue: 1.0, alpha: 1.0),
           tickColor: NSColor(white: 0.15, alpha: 1.0),
           numberColor: NSColor(white: 0.15, alpha: 1.0),
-          handColor: NSColor(white: 0.98, alpha: 1.0),
+          handColor: NSColor(red: 0.66, green: 0.68, blue: 0.70, alpha: 1.0),
           handHighlight: NSColor(white: 1.0, alpha: 0.6),
-          handShadow: NSColor(white: 0.0, alpha: 0.15),
+          handShadow: NSColor(white: 0.0, alpha: 0.20),
           centerDot: NSColor(white: 0.75, alpha: 1.0),
-          secondHand: secondHandRed),
+          secondHand: secondHandRed,
+          lumeStrip: NSColor(red: 0.90, green: 0.96, blue: 0.92, alpha: 0.55)),
     .init(name: "Turquoise",
           background: NSColor(displayP3Red: 0.69, green: 0.89, blue: 0.89, alpha: 1.0),
           tickColor: NSColor(red: 0.08, green: 0.24, blue: 0.28, alpha: 1.0),
@@ -219,11 +222,11 @@ func drawClock(
     for i in 0..<60 {
         if i % 5 == 0 { continue }
         let angle = (CGFloat(i) / 60.0) * .pi * 2.0
-        let inner = polar(cx, cy, angle, radius * 0.88)
+        let inner = polar(cx, cy, angle, radius * 0.876)
         let outer = polar(cx, cy, angle, radius * 0.92)
         let col: NSColor = isNight ? lumeColor.withAlphaComponent(0.2) : theme.tickColor
         ctx.setStrokeColor(col.cgColor)
-        ctx.setLineWidth(radius * 0.012)
+        ctx.setLineWidth(radius * 0.011)
         ctx.setLineCap(.round)
         ctx.move(to: inner)
         ctx.addLine(to: outer)
@@ -231,10 +234,12 @@ func drawClock(
     }
 
     // Hour capsules
-    let capW = radius * 0.04
     for i in 0..<12 {
+        // The marks at 12, 3, 6 and 9 are longer and slightly thicker than the other eight.
+        let isQuarter = i % 3 == 0
+        let capW = radius * (isQuarter ? 0.038 : 0.036)
         let angle = (CGFloat(i) / 12.0) * .pi * 2.0
-        let inner = polar(cx, cy, angle, radius * 0.78)
+        let inner = polar(cx, cy, angle, radius * (isQuarter ? 0.78 : 0.805))
         let outer = polar(cx, cy, angle, radius * 0.92)
 
         if isNight {
@@ -262,7 +267,7 @@ func drawClock(
             ctx.move(to: inner); ctx.addLine(to: outer); ctx.strokePath()
             ctx.restoreGState()
 
-            ctx.setStrokeColor(NSColor(red: 0.78, green: 0.90, blue: 0.72, alpha: 0.35).cgColor)
+            ctx.setStrokeColor((theme.lumeStrip ?? NSColor(red: 0.78, green: 0.90, blue: 0.72, alpha: 0.35)).cgColor)
             ctx.setLineWidth(capW * 0.4)
             ctx.setLineCap(.round)
             ctx.move(to: inner); ctx.addLine(to: outer); ctx.strokePath()
@@ -400,7 +405,7 @@ func drawHand(
         ctx.setLineCap(.round)
         ctx.move(to: neckStart); ctx.addLine(to: neckEnd); ctx.strokePath()
 
-        ctx.setStrokeColor(NSColor(red: 0.78, green: 0.90, blue: 0.72, alpha: 0.35).cgColor)
+        ctx.setStrokeColor((theme.lumeStrip ?? NSColor(red: 0.78, green: 0.90, blue: 0.72, alpha: 0.35)).cgColor)
         ctx.setLineWidth(width * 0.4)
         ctx.setLineCap(.round)
         ctx.move(to: bodyStart); ctx.addLine(to: tip); ctx.strokePath()
