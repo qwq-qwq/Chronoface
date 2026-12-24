@@ -2,6 +2,16 @@
 
 Versions follow `MAJOR.MINOR.PATCH`; a `vX.Y.Z` tag starts a release. The section for the tagged version goes into the GitHub Release and the Sparkle update window, so list items are written on a single line.
 
+## 1.1.15 - 2026-12-25
+
+### Changed
+- Hour marks: the marks at 12, 3, 6 and 9 keep their length while the other eight are shorter, and the minute ticks are finer, so the quarters are easier to find at a glance.
+- White theme: the hands and hour marks are now steel grey with a light strip instead of near-white, so they no longer fade into the white dial.
+
+### Website
+- Live demo: a Download for Mac button, and page buttons that take their colour from the dial so they stay visible on light themes.
+- Live demo: the Day and Night tabs in the settings panel switch the clock to that mode and turn Auto off, as in the app.
+
 ## 1.1.14 - 2026-12-07
 
 ### Fixed
