@@ -1820,7 +1820,8 @@
             // Second hand
             const stip = polar(cx, cy, secAngle, R * 0.92);
             const stail = polar(cx, cy, secAngle + Math.PI, R * 0.15);
-            ctx.strokeStyle = css(gray(0.25, 0.6));
+            // The lume colour at 45%, opaque, no glow: as in chronoface.js
+            ctx.strokeStyle = css(C(lumeCol.r * 0.45, lumeCol.g * 0.45, lumeCol.b * 0.45));
             ctx.lineWidth = R * 0.009;
             ctx.lineCap = 'round';
             ctx.beginPath();

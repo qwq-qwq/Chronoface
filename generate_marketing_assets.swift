@@ -336,7 +336,11 @@ func drawClock(
     // Second hand
     let secTip = polar(cx, cy, secondAngle, radius * 0.78)
     let secTail = polar(cx, cy, secondAngle + .pi, radius * 0.15)
-    let secCol: NSColor = isNight ? NSColor(white: 0.25, alpha: 0.6) : theme.secondHand
+    // Night: the lume colour at 45% of its strength, opaque, no glow (as in the renderer).
+    let lumeP3 = lumeColor.usingColorSpace(.displayP3) ?? lumeColor
+    let nightSec = NSColor(displayP3Red: lumeP3.redComponent * 0.45, green: lumeP3.greenComponent * 0.45,
+                           blue: lumeP3.blueComponent * 0.45, alpha: 1.0)
+    let secCol: NSColor = isNight ? nightSec : theme.secondHand
     ctx.setStrokeColor(secCol.cgColor)
     ctx.setLineWidth(radius * 0.009)
     ctx.setLineCap(.round)

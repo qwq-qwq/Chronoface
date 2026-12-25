@@ -7,6 +7,8 @@ const C = (r, g, b, a = 1) => ({ r, g, b, a });
 const css = (c) => `rgba(${(c.r * 255) | 0},${(c.g * 255) | 0},${(c.b * 255) | 0},${c.a})`;
 const withAlpha = (c, a) => ({ ...c, a });
 const gray = (v, a = 1) => C(v, v, v, a);
+// The colour at a share k of its strength, opaque: how it looks at alpha k over black.
+const dim = (c, k) => C(c.r * k, c.g * k, c.b * k);
 const luma = (c) => c.r * 0.299 + c.g * 0.587 + c.b * 0.114;
 
 // ─── Theme definitions ─────────────────────────────────────────
@@ -626,7 +628,8 @@ const drawSecondHand = (cx, cy, angle, R) => {
     const tip = polar(cx, cy, angle, R * 0.92);
     const tail = polar(cx, cy, angle + Math.PI, R * 0.15);
 
-    ctx.strokeStyle = css(nightMode ? gray(0.25, 0.6) : theme.sec);
+    // Night: the lume colour at 45%, opaque (it hides what it crosses, as by day), no glow.
+    ctx.strokeStyle = css(nightMode ? dim(lumeCol, 0.45) : theme.sec);
     ctx.lineWidth = R * 0.009;
     ctx.lineCap = 'round';
     ctx.beginPath();

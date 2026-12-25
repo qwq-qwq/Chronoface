@@ -2191,12 +2191,22 @@ class ChronofaceView: ScreenSaverView {
 
     // MARK: - Second hand
 
+    /// Night colour of the second hand: the lume colour at 45% of its strength, opaque
+    /// (the hand hides what it crosses, as the day one does) and without a glow.
+    private func nightSecondHandColor() -> NSColor {
+        let lume = lumeColorName.color
+        let k: CGFloat = 0.45
+        guard let c = lume.usingColorSpace(.displayP3) else { return lume }
+        return NSColor(displayP3Red: c.redComponent * k, green: c.greenComponent * k,
+                       blue: c.blueComponent * k, alpha: 1.0)
+    }
+
     private func drawSecondHand(ctx: CGContext, cx: CGFloat, cy: CGFloat,
                                 angle: CGFloat, radius: CGFloat) {
         let tip = polarToPoint(cx: cx, cy: cy, angle: angle, r: radius * 0.92)
         let tail = polarToPoint(cx: cx, cy: cy, angle: angle + .pi, r: radius * 0.15)
 
-        let secColor = isNightMode ? NSColor(white: 0.25, alpha: 0.6) : theme.secondHand
+        let secColor = isNightMode ? nightSecondHandColor() : theme.secondHand
         ctx.setStrokeColor(secColor.cgColor)
         ctx.setLineWidth(radius * 0.009)
         ctx.setLineCap(.round)
