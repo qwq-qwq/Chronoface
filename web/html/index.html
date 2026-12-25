@@ -55,7 +55,8 @@
             --gold: #c8a97e;
             --gold-dim: #9a7d58;
             --text: #e8e4df;
-            --text-muted: #76767e;
+            --text-muted: #98989f;
+            --text-subtle: #85858f;
             --text-dim: #45454d;
             --serif: 'Bodoni Moda', 'Didot', 'Georgia', serif;
             --sans: 'Outfit', 'Avenir', sans-serif;
@@ -351,6 +352,8 @@
             display: block;
             width: 100%;
             height: 100%;
+            /* the soft shadow under the base extends below the viewBox */
+            overflow: visible;
         }
 
         .macbook-mockup canvas {
@@ -661,7 +664,7 @@
             padding: 10px 20px;
             font-size: 0.8rem;
             font-weight: 300;
-            color: var(--text-dim);
+            color: var(--text-subtle);
             border: 1px solid rgba(255,255,255,0.04);
             transition: all 0.3s;
         }
@@ -681,7 +684,7 @@
             font-size: 7rem;
             font-weight: 400;
             line-height: 1;
-            color: var(--text-dim);
+            color: var(--text);
         }
 
         .weather-city {
@@ -695,7 +698,7 @@
 
         .weather-note {
             font-size: 0.7rem;
-            color: var(--text-dim);
+            color: var(--text-subtle);
             margin-top: 8px;
         }
 
@@ -852,7 +855,7 @@
             gap: 8px;
             margin-top: 48px;
             font-size: 0.7rem;
-            color: var(--text-dim);
+            color: var(--text-subtle);
             letter-spacing: 0.06em;
         }
 
@@ -901,7 +904,7 @@
             font-size: 1rem;
             font-weight: 400;
             letter-spacing: 0.08em;
-            color: var(--text-dim);
+            color: var(--text-subtle);
         }
 
         footer .foot-links {
@@ -911,14 +914,14 @@
 
         footer .foot-links a {
             font-size: 0.75rem;
-            color: var(--text-dim);
+            color: var(--text-subtle);
             text-decoration: none;
             letter-spacing: 0.06em;
             transition: color 0.3s;
         }
 
         footer .foot-links a:hover {
-            color: var(--text-muted);
+            color: var(--text);
         }
 
         /* ─── Animations ─────────────────────────────── */
@@ -1012,7 +1015,7 @@
         <div class="hero-text">
             <p class="hero-eyebrow">macOS Screensaver</p>
             <h1 class="hero-title">Time,<br><em>reimagined.</em></h1>
-            <p class="hero-subtitle">Transform your Mac display into a Swiss-inspired timepiece. Luminescent night mode, curated dial themes, and live weather, distilled into the most beautiful screensaver you've ever seen.</p>
+            <p class="hero-subtitle">A free, open-source analog clock screensaver for Mac: a Swiss-inspired watch face with 16 dial themes, luminescent night mode, live weather and your own wallpaper.</p>
             <div class="hero-actions">
                 <a class="btn-primary" href="https://github.com/qwq-qwq/Chronoface/releases/latest/download/Chronoface.pkg">
                     Download Free
@@ -1027,18 +1030,71 @@
         <div class="hero-clock">
             <div class="macbook-mockup">
                 <svg class="macbook-frame" viewBox="0 0 1200 740" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <!-- Lid (back of display) -->
-                    <rect x="60" y="0" width="1080" height="668" rx="22" ry="22" fill="#1f1f22"/>
-                    <!-- Inner bezel: black, where the screen lives -->
-                    <rect x="76" y="14" width="1048" height="640" rx="12" ry="12" fill="#000"/>
-                    <!-- Notch (camera housing) -->
-                    <path d="M 540,14 L 540,30 Q 540,38 548,38 L 652,38 Q 660,38 660,30 L 660,14 Z" fill="#1f1f22"/>
-                    <!-- Hinge line where the lid meets the base -->
-                    <rect x="100" y="668" width="1000" height="6" fill="#0a0a0c"/>
-                    <!-- Trapezoidal keyboard base -->
-                    <path d="M 28,674 L 1172,674 L 1180,696 Q 1180,710 1166,712 L 34,712 Q 20,710 20,696 Z" fill="#2a2a2e"/>
-                    <!-- Bottom detail (trackpad-front lip) -->
-                    <rect x="540" y="708" width="120" height="2" fill="#1a1a1c" rx="1"/>
+                    <!-- Graphite laptop, front view. The screen is the black rect at x=76 y=14 1048x640:
+                         the canvas below is laid over exactly that rect (see .macbook-mockup canvas). -->
+                    <defs>
+                      <linearGradient id="mb-shell" x2=".85" y2="1">
+                        <stop stop-color="#666970"/>
+                        <stop offset=".17" stop-color="#393b41"/>
+                        <stop offset=".52" stop-color="#27292e"/>
+                        <stop offset=".84" stop-color="#45474d"/>
+                        <stop offset="1" stop-color="#202126"/>
+                      </linearGradient>
+                      <linearGradient id="mb-glass" x2="0" y2="1">
+                        <stop stop-color="#191a1d"/>
+                        <stop offset=".45" stop-color="#101114"/>
+                        <stop offset=".96" stop-color="#131417"/>
+                        <stop offset="1" stop-color="#1c1d21"/>
+                      </linearGradient>
+                      <linearGradient id="mb-deck" x2="1" y2="0">
+                        <stop stop-color="#777a80"/>
+                        <stop offset=".09" stop-color="#484b51"/>
+                        <stop offset=".43" stop-color="#33353a"/>
+                        <stop offset=".77" stop-color="#4d5056"/>
+                        <stop offset="1" stop-color="#72757a"/>
+                      </linearGradient>
+                      <linearGradient id="mb-front" x2="0" y2="1">
+                        <stop stop-color="#777a80"/>
+                        <stop offset=".09" stop-color="#4e5157"/>
+                        <stop offset=".52" stop-color="#33353b"/>
+                        <stop offset=".85" stop-color="#23252a"/>
+                        <stop offset="1" stop-color="#15161a"/>
+                      </linearGradient>
+                      <linearGradient id="mb-rim" x2="1" y2="0">
+                        <stop stop-color="#aeb0b5"/>
+                        <stop offset=".35" stop-color="#65686e"/>
+                        <stop offset=".75" stop-color="#909399"/>
+                        <stop offset="1" stop-color="#c0c1c5"/>
+                      </linearGradient>
+                      <radialGradient id="mb-light">
+                        <stop stop-color="#545c69" stop-opacity=".23"/>
+                        <stop offset="1" stop-color="#454b55" stop-opacity="0"/>
+                      </radialGradient>
+                      <filter id="mb-shadow" filterUnits="userSpaceOnUse" x="0" y="680" width="1200" height="110">
+                        <feGaussianBlur stdDeviation="15"/>
+                      </filter>
+                    </defs>
+                    <ellipse cx="600" cy="725" rx="598" ry="61" fill="url(#mb-light)"/>
+                    <ellipse cx="600" cy="720" rx="544" ry="15" fill="#000" opacity=".93" filter="url(#mb-shadow)"/>
+                    <ellipse cx="600" cy="717" rx="529" ry="5" fill="#000" opacity=".85"/>
+                    <rect x="60" y="0" width="1080" height="678" rx="24" fill="url(#mb-shell)"/>
+                    <path d="M61 110V24Q61 1 84 1H1116Q1139 1 1139 24V110" fill="none" stroke="#93969d" stroke-opacity=".53" stroke-width="1.5"/>
+                    <rect x="64" y="3.5" width="1072" height="670" rx="20.5" fill="url(#mb-glass)"/>
+                    <rect x="75" y="13" width="1050" height="642" rx="13" fill="#050507"/>
+                    <rect x="76" y="14" width="1048" height="640" rx="12" fill="#000"/>
+                    <circle cx="600" cy="8.5" r="3.2" fill="#050609"/>
+                    <circle cx="600" cy="8.5" r="1.7" fill="#27323e"/>
+                    <circle cx="599.4" cy="7.9" r=".65" fill="#778792"/>
+                    <path d="M82 673H1118" stroke="#55585e" stroke-opacity=".4"/>
+                    <rect x="101" y="674" width="998" height="9" rx="3" fill="#07080a"/>
+                    <path d="M115 677H1085" stroke="#2e3035" stroke-width="2"/>
+                    <path d="M55 680H1145L1186 694H14Z" fill="url(#mb-deck)"/>
+                    <path d="M98 681H1102L1122 685H78Z" fill="#191b20" opacity=".8"/>
+                    <path d="M14 694H1186Q1184 704 1172 709Q1152 717 1110 717H90Q48 717 28 709Q16 704 14 694Z" fill="url(#mb-front)"/>
+                    <path d="M15 694H1185" stroke="url(#mb-rim)" stroke-width="1.8"/>
+                    <path d="M506 694H694L684 699Q680 701 670 701H530Q520 701 516 699Z" fill="#23252a"/>
+                    <path d="M519 699Q524 702 533 702H667Q676 702 681 699" fill="none" stroke="#74777c" stroke-opacity=".65"/>
+                    <path d="M92 716H1108" stroke="#4b4d52" stroke-opacity=".45"/>
                 </svg>
                 <canvas id="hero-canvas"></canvas>
             </div>
@@ -1142,7 +1198,7 @@
     <!-- Cities Section -->
     <section class="cities-section" id="cities">
         <div class="cities-text reveal">
-            <p class="section-eyebrow">World Time</p>
+            <p class="section-eyebrow">Live Weather</p>
             <h2 class="section-title">Global,<br>at a glance.</h2>
             <p class="section-desc">Live temperature for any city on Earth. Search by name or let your Mac find your location, and the auto mode calculates sunrise and sunset there with NOAA solar algorithms to toggle night mode perfectly.</p>
             <div class="city-list" id="city-list"></div>
@@ -1247,7 +1303,7 @@
             </div>
             <div class="cta-badge">
                 <svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-                Universal installer · macOS 13 Ventura and newer
+                Universal installer · Notarized by Apple · macOS 13 Ventura and newer
             </div>
             <p class="install-note">
                 Open the <code>.pkg</code> and follow the installer. It auto-detects your macOS:
