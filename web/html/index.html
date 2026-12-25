@@ -559,19 +559,98 @@
         /* ─── Themes Section ─────────────────────────── */
 
         .themes-section {
-            text-align: center;
+            display: grid;
+            grid-template-columns: minmax(0, 464px) minmax(0, 736px);
+            justify-content: center;
+            gap: 64px;
+            align-items: center;
+            text-align: left;
         }
 
         .themes-section .section-desc {
-            margin: 0 auto 60px;
+            margin: 0 0 32px;
         }
 
-        .themes-image {
-            display: block;
+        .theme-palette {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            row-gap: 8px;
+        }
+
+        .theme-swatch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 0;
+            background: none;
+            border: 0;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .theme-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.16);
+            outline: 2px solid transparent;
+            outline-offset: 4px;
+            transition: transform 0.3s var(--ease-out), outline-color 0.3s;
+        }
+
+        .theme-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .theme-swatch:hover .theme-dot { transform: scale(1.1); }
+        .theme-swatch:hover .theme-label { color: var(--text); }
+        .theme-swatch.active .theme-dot { outline-color: var(--gold); }
+        .theme-swatch.active .theme-label { color: var(--text); }
+        .theme-swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        .theme-screen {
+            position: relative;
+            aspect-ratio: 16 / 10;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .theme-screen img {
+            position: absolute;
+            inset: 0;
             width: 100%;
-            max-width: 1280px;
-            height: auto;
-            margin: 0 auto;
+            height: 100%;
+            display: block;
+        }
+
+        #theme-shot {
+            transition: opacity 0.3s ease;
+        }
+
+        .theme-name {
+            margin-top: 18px;
+            text-align: center;
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: 1.375rem;
+            color: var(--text);
+        }
+
+        @media (max-width: 1024px) {
+            .themes-section { grid-template-columns: 1fr; gap: 28px; text-align: center; }
+            .themes-section .section-desc { margin: 0 auto; }
+            .themes-text { display: contents; }
+            .themes-text > .section-eyebrow, .themes-text > .section-title, .themes-text > .section-desc { order: 0; }
+            .themes-preview { order: 1; max-width: 736px; width: 100%; margin: 0 auto; }
+            .theme-palette { order: 2; max-width: 464px; width: 100%; margin: 0 auto; row-gap: 4px; }
+            .theme-screen { border-radius: 8px; }
+            .theme-dot { width: 28px; height: 28px; }
+            .theme-label { font-size: 0.75rem; }
+            .theme-name { font-size: 1.125rem; margin-top: 12px; }
         }
 
         /* ─── Wallpaper Section ──────────────────────── */
@@ -1157,14 +1236,85 @@
     <div class="divider"><div class="divider-line"></div></div>
 
     <!-- Themes Section -->
-    <section class="themes-section reveal" id="themes">
-        <p class="section-eyebrow">Colour Palette</p>
-        <h2 class="section-title">16 curated dials.</h2>
-        <p class="section-desc">Each theme is a considered palette with matched hand shadows, tick marks, and numerals. Dark dials glow. Light dials cast shadows.</p>
-        <picture>
-            <source media="(max-width: 640px)" srcset="themes-grid-mobile.jpg" width="1280" height="1280">
-            <img class="themes-image" src="themes-grid.jpg" alt="All 16 Chronoface dial themes, each rendered with its own ticks, hands and date window" width="2560" height="640" loading="lazy">
-        </picture>
+    <section class="themes-section" id="themes">
+        <div class="themes-text reveal">
+            <p class="section-eyebrow">Colour Palette</p>
+            <h2 class="section-title">16 curated dials.</h2>
+            <p class="section-desc">Choose a colour to preview the dial.</p>
+            <div class="theme-palette" role="group" aria-label="Dial theme">
+                <button type="button" class="theme-swatch" aria-pressed="false" data-theme="white" data-name="White">
+                    <span class="theme-dot" style="background: #ffffff"></span>
+                    <span class="theme-label">White</span>
+                </button>
+                <button type="button" class="theme-swatch" aria-pressed="false" data-theme="cream" data-name="Cream">
+                    <span class="theme-dot" style="background: #dcd9d2"></span>
+                    <span class="theme-label">Cream</span>
+                </button>
+                <button type="button" class="theme-swatch" aria-pressed="false" data-theme="beige" data-name="Beige">
+                    <span class="theme-dot" style="background: #e4cd99"></span>
+                    <span class="theme-label">Beige</span>
+                </button>
+                <button type="button" class="theme-swatch active" aria-pressed="true" data-theme="glacier" data-name="Glacier">
+                    <span class="theme-dot" style="background: #a4b8bf"></span>
+                    <span class="theme-label">Glacier</span>
+                </button>
+                <button type="button" class="theme-swatch" aria-pressed="false" data-theme="rose" data-name="Rose">
+                    <span class="theme-dot" style="background: #edbfca"></span>
+                    <span class="theme-label">Rose</span>
+                </button>
+                <button type="button" class="theme-swatch" aria-pressed="false" data-theme="lavender" data-name="Lavender">
+                    <span class="theme-dot" style="background: #c2c8e8"></span>
+                    <span class="theme-label">Lavender</span>
+                </button>
+                <button type="button" class="theme-swatch" aria-pressed="false" data-theme="sky-blue" data-name="Sky Blue">
+                    <span class="theme-dot" style="background: #b2daf3"></span>
+                    <span class="theme-label">Sky Blue</span>
+                </button>
+                <button type="button" class="theme-swatch" aria-pressed="false" data-theme="pistachio" data-name="Pistachio">
+                    <span class="theme-dot" style="background: #b3c4a0"></span>
+                    <span class="theme-label">Pistachio</span>
+                </button>
+                <button type="button" class="theme-swatch" aria-pressed="false" data-theme="salmon" data-name="Salmon">
+                    <span class="theme-dot" style="background: #ecad8a"></span>
+                    <span class="theme-label">Salmon</span>
+                </button>
+                <button type="button" class="theme-swatch" aria-pressed="false" data-theme="yellow" data-name="Yellow">
+                    <span class="theme-dot" style="background: #fcbb01"></span>
+                    <span class="theme-label">Yellow</span>
+                </button>
+                <button type="button" class="theme-swatch" aria-pressed="false" data-theme="turquoise" data-name="Turquoise">
+                    <span class="theme-dot" style="background: #a1e5e4"></span>
+                    <span class="theme-label">Turquoise</span>
+                </button>
+                <button type="button" class="theme-swatch" aria-pressed="false" data-theme="signal-blue" data-name="Signal Blue">
+                    <span class="theme-dot" style="background: #00a2e0"></span>
+                    <span class="theme-label">Signal Blue</span>
+                </button>
+                <button type="button" class="theme-swatch" aria-pressed="false" data-theme="tennis" data-name="Tennis">
+                    <span class="theme-dot" style="background: #00753e"></span>
+                    <span class="theme-label">Tennis</span>
+                </button>
+                <button type="button" class="theme-swatch" aria-pressed="false" data-theme="ocean" data-name="Ocean">
+                    <span class="theme-dot" style="background: #072048"></span>
+                    <span class="theme-label">Ocean</span>
+                </button>
+                <button type="button" class="theme-swatch" aria-pressed="false" data-theme="slate" data-name="Slate">
+                    <span class="theme-dot" style="background: #46474b"></span>
+                    <span class="theme-label">Slate</span>
+                </button>
+                <button type="button" class="theme-swatch" aria-pressed="false" data-theme="noir" data-name="Noir">
+                    <span class="theme-dot" style="background: #0e0e10"></span>
+                    <span class="theme-label">Noir</span>
+                </button>
+            </div>
+        </div>
+        <div class="themes-preview reveal">
+            <div class="theme-screen">
+                <img id="theme-shot-back" src="theme-glacier.jpg" alt="" width="1472" height="920" loading="lazy" aria-hidden="true">
+                <img id="theme-shot" src="theme-glacier.jpg" alt="Chronoface dial in the Glacier theme" width="1472" height="920" loading="lazy">
+            </div>
+            <p class="theme-name" id="theme-name">Glacier</p>
+        </div>
     </section>
 
     <!-- Divider -->
@@ -1950,6 +2100,36 @@
     reveals.forEach((el, i) => {
         el.style.transitionDelay = `${i % 4 * 0.1}s`;
         observer.observe(el);
+    });
+
+    // ─── Themes: the palette swaps the preview ──────
+    const themeShot = document.getElementById('theme-shot');
+    const themeBack = document.getElementById('theme-shot-back');
+    const themeName = document.getElementById('theme-name');
+    const themeSwatches = document.querySelectorAll('.theme-swatch');
+    const calmMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    themeSwatches.forEach(btn => {
+        const src = `theme-${btn.dataset.theme}.jpg`;
+        // Fetch the picture when the pointer gets near, so the click swaps without a flash.
+        btn.addEventListener('pointerenter', () => { new Image().src = src; }, { once: true });
+        btn.addEventListener('click', () => {
+            themeSwatches.forEach(b => {
+                b.classList.toggle('active', b === btn);
+                b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+            });
+            themeName.textContent = btn.dataset.name;
+            const next = new Image();
+            next.onload = () => {
+                themeBack.src = themeShot.src;
+                if (!calmMotion) themeShot.style.opacity = '0';
+                requestAnimationFrame(() => {
+                    themeShot.src = src;
+                    themeShot.alt = `Chronoface dial in the ${btn.dataset.name} theme`;
+                    requestAnimationFrame(() => { themeShot.style.opacity = '1'; });
+                });
+            };
+            next.src = src;
+        });
     });
 
     // ─── Wallpaper section: thumbnails swap the picture ─

@@ -3,10 +3,8 @@ import AppKit
 
 // Generates marketing assets from the same drawing primitives as the screen saver:
 //   - web/html/og-image.jpg     (1200x630, Noir + amber lume, for og:image / twitter:card)
-//   - web/html/themes-grid.jpg  (2560x640, 8x2 strip of all 16 themes, used by the
-//                                landing page palette section and the README hero)
-//   - web/html/themes-grid-mobile.jpg (the same 16 themes as 4x4 at half the cell size, served
-//                                to narrow screens where the 8x2 strip is too small)
+//   - web/html/themes-grid.jpg  (8x2 strip of all 16 themes, used as the README hero and
+//                                as the screenshot in the landing page's structured data)
 //
 // Standalone script. Mirrors ChronofaceView day/night rendering; if the screen saver
 // drawing logic changes, update both files together.
@@ -616,10 +614,13 @@ func renderOGImage(to path: String) {
     saveJPEG(image, to: path)
 }
 
-// MARK: - Themes grid (8x2 for wide screens and the README, 4x4 for narrow screens)
+// MARK: - Themes grid (8x2 strip) for README
 
-func renderThemesGrid(to path: String, cols: CGFloat = 8, rows: CGFloat = 2, cellSize: CGFloat = 320) {
+func renderThemesGrid(to path: String) {
+    let cellSize: CGFloat = 320
     let gap: CGFloat = 0
+    let cols: CGFloat = 8
+    let rows: CGFloat = 2
     let w = cellSize * cols + gap * (cols - 1)
     let h = cellSize * rows + gap * (rows - 1)
 
@@ -679,5 +680,4 @@ func renderThemesGrid(to path: String, cols: CGFloat = 8, rows: CGFloat = 2, cel
 let cwd = FileManager.default.currentDirectoryPath
 renderOGImage(to: "\(cwd)/web/html/og-image.jpg")
 renderThemesGrid(to: "\(cwd)/web/html/themes-grid.jpg")
-renderThemesGrid(to: "\(cwd)/web/html/themes-grid-mobile.jpg", cols: 4, rows: 4, cellSize: 160)
 print("Done.")
