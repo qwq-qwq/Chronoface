@@ -1823,10 +1823,12 @@ class ChronofaceRendererView: NSView {
         chooseButton.frame = NSRect(x: 175, y: bgButtonsY, width: 90, height: bgButtonsH)
         contentView.addSubview(chooseButton)
 
-        let wallpaperButton = NSButton(title: "Use current wallpaper",
+        // The full "Use current wallpaper" does not fit the 116 pt left in this row.
+        let wallpaperButton = NSButton(title: "Use wallpaper",
                                         target: self,
                                         action: #selector(useCurrentWallpaper(_:)))
         wallpaperButton.bezelStyle = .rounded
+        wallpaperButton.toolTip = "Use the current desktop wallpaper"
         wallpaperButton.frame = NSRect(x: 270, y: bgButtonsY, width: windowWidth - 290, height: bgButtonsH)
         contentView.addSubview(wallpaperButton)
 
@@ -2083,7 +2085,7 @@ class ChronofaceRendererView: NSView {
                 // Нет картинки: подскажем пользователю
                 let alert = NSAlert()
                 alert.messageText = "No background image yet"
-                alert.informativeText = "Use \"Choose…\" to pick an image, or \"Use current wallpaper\" to grab the current desktop background."
+                alert.informativeText = "Use \"Choose…\" to pick an image, or \"Use wallpaper\" to grab the current desktop background."
                 alert.alertStyle = .informational
                 if let window = sender.window {
                     alert.beginSheetModal(for: window, completionHandler: nil)
