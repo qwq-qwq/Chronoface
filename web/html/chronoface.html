@@ -26,6 +26,11 @@
 </head>
 <body>
     <canvas id="clock"></canvas>
+    <!-- Day / night transition: a snapshot of the old mode and a black sheet over the clock -->
+    <div id="mode-fade" hidden aria-hidden="true">
+        <canvas id="mode-fade-snap"></canvas>
+        <div id="mode-fade-sheet"></div>
+    </div>
 
     <button id="settings-btn" aria-label="Settings">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

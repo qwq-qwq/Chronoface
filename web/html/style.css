@@ -23,6 +23,30 @@ body.active {
     display: block;
 }
 
+/* Day / night transition: sits right over the clock and under every control */
+#mode-fade {
+    position: fixed;
+    inset: 0;
+    isolation: isolate;
+    pointer-events: none;
+}
+
+#mode-fade[hidden] {
+    display: none;
+}
+
+#mode-fade-snap,
+#mode-fade-sheet {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#mode-fade-sheet {
+    background: #000;
+}
+
 /* Settings button */
 
 #settings-btn {

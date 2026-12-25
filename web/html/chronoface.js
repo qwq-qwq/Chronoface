@@ -129,8 +129,10 @@ let locationCache = { raw: undefined, value: null };
 
 // Any settings change redraws right away: otherwise Quartz would wait up to
 // a second for the next tick.
+let lastSettingsChange = -Infinity;
 const store = (key, value) => {
     localStorage.setItem(key, value);
+    lastSettingsChange = performance.now();
     requestRedraw();
 };
 
@@ -952,7 +954,12 @@ const draw = () => {
     theme = THEMES[settings.theme] || THEMES.turquoise;
     lumeCol = LUME_COLORS[settings.lumeColor] || LUME_COLORS.cyan;
     glow = settings.glowIntensity;
-    nightMode = resolveNightMode();
+    const nightNow = resolveNightMode();
+    // The canvas still holds the last frame of the old mode here: the transition
+    // takes its snapshot before the new mode is drawn.
+    if (nightNow !== nightMode && !skipModeFade) modeFade.start(nightNow);
+    skipModeFade = false;
+    nightMode = nightNow;
     updateChrome();
 
     const now = new Date();
@@ -981,6 +988,87 @@ const draw = () => {
     drawSecondHandRing(cx, cy, R);
     drawAxisPin(cx, cy, R);
 };
+
+// ─── Day / night transition ────────────────────────────────────
+
+// The switch between day and night plays in two phases over a snapshot of the old
+// mode, laid over the canvas; the canvas itself draws the new mode right away and
+// its drawing code knows nothing of the transition.
+//   Dusk: the snapshot of the day dims under a black sheet, then the two lift
+//         together and uncover the night dial: the light goes off, the lume shows.
+//   Dawn: the snapshot of the night fades off a dimmed day, then the day brightens.
+// A switch the user made (a settings change just before it) takes about half a
+// second. The automatic one at sunset and sunrise is slower, and the brightening at
+// dawn the slowest: a bright page coming up at once in a dark room is unpleasant.
+const MODE_FADE_MS = {
+    manual: { dusk: [300, 250], dawn: [250, 300] },
+    auto:   { dusk: [1200, 800], dawn: [800, 4200] }
+};
+const MODE_FADE_DIM = 0.8;        // how far the day dims
+const MODE_FADE_OVERLAP = 0.85;   // phase 2 starts at this share of phase 1: no pause between them
+const MODE_FADE_EASE = 'cubic-bezier(0.42, 0, 0.58, 1)';
+
+// No transition for the first frame, nor for the first one after the tab was hidden:
+// a switch that happened meanwhile is shown as it is, not replayed.
+let skipModeFade = true;
+document.addEventListener('visibilitychange', () => { skipModeFade = true; });
+
+const modeFade = (() => {
+    const group = document.getElementById('mode-fade');
+    const snap = document.getElementById('mode-fade-snap');
+    const sheet = document.getElementById('mode-fade-sheet');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timers = [];
+
+    const set = (el, opacity, ms) => {
+        el.style.transition = ms ? `opacity ${ms}ms ${MODE_FADE_EASE}` : 'none';
+        if (!ms) void el.offsetWidth;   // apply the jump before the next transition starts
+        el.style.opacity = String(opacity);
+    };
+    const finish = () => {
+        timers.forEach(clearTimeout);
+        timers = [];
+        group.hidden = true;
+        snap.width = snap.height = 0;   // free the snapshot
+    };
+    const later = (ms, fn) => { timers.push(setTimeout(fn, ms)); };
+
+    return {
+        start(toNight) {
+            // A second switch during a transition starts over from the picture on the canvas.
+            finish();
+            if (reducedMotion.matches) return;
+            const byUser = performance.now() - lastSettingsChange < 1000;
+            const [p1, p2] = MODE_FADE_MS[byUser ? 'manual' : 'auto'][toNight ? 'dusk' : 'dawn'];
+
+            snap.width = canvas.width;
+            snap.height = canvas.height;
+            snap.getContext('2d').drawImage(canvas, 0, 0);
+            group.hidden = false;
+            set(group, 1, 0);
+            if (toNight) {
+                // day snapshot < sheet; then both lift off the night dial
+                snap.style.zIndex = '0';
+                sheet.style.zIndex = '1';
+                set(snap, 1, 0);
+                set(sheet, 0, 0);
+                void sheet.offsetWidth;
+                set(sheet, MODE_FADE_DIM, p1);
+                later(p1 * MODE_FADE_OVERLAP, () => set(group, 0, p2));
+            } else {
+                // sheet < night snapshot, both over the day dial
+                sheet.style.zIndex = '0';
+                snap.style.zIndex = '1';
+                set(sheet, MODE_FADE_DIM, 0);
+                set(snap, 1, 0);
+                void snap.offsetWidth;
+                set(snap, 0, p1);
+                later(p1 * MODE_FADE_OVERLAP, () => set(sheet, 0, p2));
+            }
+            later(p1 * MODE_FADE_OVERLAP + p2 + 50, finish);
+        }
+    };
+})();
 
 // ─── Animation loop ────────────────────────────────────────────
 
