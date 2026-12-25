@@ -2,6 +2,19 @@
 
 Versions follow `MAJOR.MINOR.PATCH`; a `vX.Y.Z` tag starts a release. The section for the tagged version goes into the GitHub Release and the Sparkle update window, so list items are written on a single line.
 
+## 1.1.16 - 2026-12-26
+
+### Changed
+- Night mode: the second hand now takes the chosen glow colour at reduced brightness instead of a faint grey, so it is easy to find on the black dial without competing with the hour and minute hands.
+- Settings: the wallpaper button is now called "Use wallpaper" and is no longer cut off.
+
+### Fixed
+- The uninstall dialogs are in English, like the rest of the app.
+
+### Website
+- Live demo: the switch between day and night is animated.
+- Landing page: the 16 themes are shown as a palette with a screen preview, and new sections show the clock over your own wallpaper and the weather in the corner of the screen.
+
 ## 1.1.15 - 2026-12-25
 
 ### Changed
