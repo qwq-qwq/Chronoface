@@ -85,7 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func uninstallChronoface(_ sender: Any?) {
         let alert = NSAlert()
         alert.messageText = "Uninstall Chronoface?"
-        alert.informativeText = "Будут удалены приложение, screensaver, настройки в /Users/Shared/Chronoface/ и связанные кэши. Действие нельзя отменить."
+        alert.informativeText = "This removes the app, the screen saver, the settings in /Users/Shared/Chronoface/ and the related caches. This cannot be undone."
         alert.alertStyle = .warning
         alert.addButton(withTitle: "Uninstall")
         alert.addButton(withTitle: "Cancel")
@@ -149,7 +149,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // Юзер мог нажать Cancel в pwd prompt - не fatal
             let alert = NSAlert()
             alert.messageText = "Uninstall partially complete"
-            alert.informativeText = "User-данные удалены. /Applications/Chronoface.app не удалён: \(err). Удалите вручную через Finder."
+            alert.informativeText = "Your settings and caches were removed, but /Applications/Chronoface.app was not: \(err). Move it to the Trash in Finder."
             alert.alertStyle = .warning
             alert.runModal()
             return
@@ -157,8 +157,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // 5. Success - сообщить и выйти
         let done = NSAlert()
-        done.messageText = "Chronoface удалён"
-        done.informativeText = "Спасибо что пробовали Chronoface."
+        done.messageText = "Chronoface was uninstalled"
+        done.informativeText = "Thank you for trying Chronoface."
         done.alertStyle = .informational
         done.runModal()
         NSApp.terminate(nil)
