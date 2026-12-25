@@ -85,6 +85,8 @@ Chronoface/
 web/html/                           # web demo + landing (mirrors the Swift rendering)
 generate_thumbnail.swift            # regenerates thumbnail.png from the native drawing code
 generate_icon.swift                 # regenerates the Chronoface.app icon set from app-icon-artwork.png
+generate_marketing_assets.swift     # regenerates og-image.jpg and the theme grids of the landing page
+generate_wallpaper_shots.sh         # regenerates the wallpaper-mode pictures of the landing page
 app-icon-artwork.png                # full-bleed 1024x1024 source artwork for the app icon
 Jenkinsfile                         # CI/CD for the web version (chronoface.perek.rest)
 ```
@@ -118,10 +120,21 @@ Edit the artwork, not the generated PNGs.
 swift generate_marketing_assets.swift
 ```
 
-Produces two files from the same drawing code as the screen saver:
+Produces three files from the same drawing code as the screen saver:
 
 - `web/html/og-image.jpg` - 1200x630 social card (Noir dial + amber lume), referenced by `og:image` / `twitter:card` on the landing page.
-- `web/html/themes-grid.jpg` - 4x4 grid of all 16 dial themes. Used both as the README hero above and as the visual for the "Colour Palette" section of the landing page.
+- `web/html/themes-grid.jpg` - 8x2 strip of all 16 dial themes. Used both as the README hero above and as the visual for the "Colour Palette" section of the landing page.
+- `web/html/themes-grid-mobile.jpg` - the same 16 themes as a 4x4 grid, served to narrow screens.
+
+```sh
+bash generate_wallpaper_shots.sh
+```
+
+Renders the pictures of the "Your Wallpaper" section of the landing page:
+`web/html/wallpaper-<name>.svg` (sample wallpapers) become
+`web/html/wallpaper-<name>.jpg`. The dial is drawn by the real screen saver
+renderer (`ChronofaceExtension/ChronofaceCore.swift`) in wallpaper mode, so
+re-run the script after any change to the dial geometry.
 
 ## License
 

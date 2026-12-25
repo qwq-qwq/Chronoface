@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1600">
+  <defs>
+    <linearGradient id="space" x2=".8" y2="1">
+      <stop stop-color="#10151c"/>
+      <stop offset=".5" stop-color="#090e15"/>
+      <stop offset="1" stop-color="#0c2029"/>
+    </linearGradient>
+    <radialGradient id="haze">
+      <stop stop-color="#17444c" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#112c37" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aura">
+      <stop offset=".72" stop-color="#00aec2" stop-opacity=".07"/>
+      <stop offset=".85" stop-color="#00cddd" stop-opacity=".44"/>
+      <stop offset=".91" stop-color="#009eb7" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#00899c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="planet">
+      <stop stop-color="#050b12"/>
+      <stop offset=".7" stop-color="#091722"/>
+      <stop offset=".88" stop-color="#103443"/>
+      <stop offset=".96" stop-color="#126072"/>
+      <stop offset=".991" stop-color="#1595a5"/>
+      <stop offset="1" stop-color="#58e4e7"/>
+    </radialGradient>
+    <radialGradient id="amber">
+      <stop offset=".35" stop-color="#e3a65c" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#b27c45" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="moon" x1="0" y1=".8" x2="1" y2=".2">
+      <stop stop-color="#6e482d"/>
+      <stop offset=".65" stop-color="#c59054"/>
+      <stop offset="1" stop-color="#ffe3a4"/>
+    </linearGradient>
+    <linearGradient id="orbit" x2="1" y2="0">
+      <stop stop-color="#b78850" stop-opacity="0"/>
+      <stop offset=".28" stop-color="#c8a97e" stop-opacity=".8"/>
+      <stop offset=".72" stop-color="#f3cf8f"/>
+      <stop offset="1" stop-color="#c8a97e" stop-opacity=".17"/>
+    </linearGradient>
+    <clipPath id="disc"><circle cx="2480" cy="1930" r="950"/></clipPath>
+  </defs>
+  <path fill="url(#space)" d="M0 0H2560V1600H0Z"/>
+  <ellipse cx="2410" cy="1370" rx="1090" ry="1050" fill="url(#haze)"/>
+  <g fill="#bbdce0">
+    <circle cx="103" cy="158" r="2"/><circle cx="397" cy="127" r="1.8"/>
+    <circle cx="579" cy="272" r="2.7"/><circle cx="189" cy="841" r="1.7"/>
+    <circle cx="94" cy="1234" r="2.8"/><circle cx="428" cy="1168" r="1.5"/>
+    <circle cx="531" cy="1457" r="2"/><circle cx="884" cy="92" r="1.5"/>
+    <circle cx="1767" cy="133" r="2"/><circle cx="2199" cy="192" r="2.5"/>
+    <circle cx="2471" cy="367" r="1.6"/><circle cx="2304" cy="717" r="2.4"/>
+    <circle cx="2060" cy="531" r="1.7"/><circle cx="2462" cy="843" r="2"/>
+  </g>
+  <circle cx="304" cy="558" r="325" fill="url(#amber)"/>
+  <circle cx="304" cy="558" r="145" fill="url(#moon)"/>
+  <path fill="#111820" d="M304 413A145 145 0 1 0 391 674
+    C294 708 213 616 235 518C247 465 276 431 304 413Z"/>
+  <path fill="none" stroke="url(#orbit)" stroke-width="2.5"
+    d="M350 1660C1590 1560 2290 1260 2650 260"/>
+  <path fill="none" stroke="url(#orbit)" stroke-width="1" opacity=".55"
+    d="M291 1693C1580 1594 2332 1288 2692 215"/>
+  <circle cx="2480" cy="1930" r="1110" fill="url(#aura)"/>
+  <circle cx="2480" cy="1930" r="950" fill="url(#planet)"/>
+  <g clip-path="url(#disc)" fill="none" stroke-linecap="round">
+    <path stroke="#49b9bd" stroke-opacity=".12" stroke-width="28"
+      d="M1620 1513Q1989 1056 2590 1082"/>
+    <path stroke="#7fd5d5" stroke-opacity=".09" stroke-width="9"
+      d="M1595 1572Q1989 1099 2620 1118"/>
+    <path stroke="#091b29" stroke-opacity=".32" stroke-width="74"
+      d="M1610 1650Q2090 1150 2690 1204"/>
+    <path stroke="#30929a" stroke-opacity=".13" stroke-width="17"
+      d="M1750 1640Q2130 1220 2700 1277"/>
+  </g>
+  <circle cx="2480" cy="1930" r="950" fill="none"
+    stroke="#88f5ef" stroke-width="3" opacity=".72"/>
+</svg>

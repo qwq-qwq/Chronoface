@@ -571,6 +571,72 @@
             margin: 0 auto;
         }
 
+        /* ─── Wallpaper Section ──────────────────────── */
+
+        .wallpaper-section {
+            text-align: center;
+        }
+
+        .wallpaper-section .section-desc {
+            margin: 0 auto 48px;
+        }
+
+        .wallpaper-frame {
+            max-width: 960px;
+            margin: 0 auto;
+            background: #000;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .wallpaper-frame img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .wallpaper-picker {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .wallpaper-thumb {
+            padding: 0;
+            line-height: 0;
+            background: none;
+            border: 1px solid rgba(255,255,255,0.12);
+            opacity: 0.5;
+            cursor: pointer;
+            transition: opacity 0.3s, border-color 0.3s;
+        }
+
+        .wallpaper-thumb img {
+            display: block;
+            width: 96px;
+            height: 60px;
+        }
+
+        .wallpaper-thumb:hover {
+            opacity: 0.85;
+        }
+
+        .wallpaper-thumb.active {
+            opacity: 1;
+            border-color: var(--accent);
+        }
+
+        .wallpaper-thumb:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .wallpaper-note {
+            margin-top: 20px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
         /* ─── Cities Section ─────────────────────────── */
 
         .cities-section {
@@ -737,6 +803,7 @@
             text-align: center;
             padding: 160px 48px;
             position: relative;
+            overflow: hidden;
         }
 
         .cta-section::before {
@@ -902,7 +969,7 @@
                 margin-bottom: 40px;
             }
             .macbook-mockup {
-                width: 360px;
+                width: min(360px, 100%);
             }
             .features { grid-template-columns: 1fr; padding: 0 20px 64px; }
             .night-section { grid-template-columns: 1fr; text-align: center; gap: 40px; }
@@ -918,6 +985,12 @@
             .movement-grid { grid-template-columns: 1fr; }
             footer { flex-direction: column; gap: 20px; text-align: center; }
             .divider { padding: 0 20px; }
+            .cta-section { padding: 96px 20px; }
+        }
+
+        @media (max-width: 560px) {
+            .cta-actions { flex-direction: column; gap: 12px; }
+            .cta-badge { align-items: flex-start; text-align: left; }
         }
     </style>
 </head>
@@ -939,7 +1012,7 @@
         <div class="hero-text">
             <p class="hero-eyebrow">macOS Screensaver</p>
             <h1 class="hero-title">Time,<br><em>reimagined.</em></h1>
-            <p class="hero-subtitle">Transform your Mac display into a Swiss-inspired timepiece. Luminescent night mode, curated dial themes, and live weather — distilled into the most beautiful screensaver you've ever seen.</p>
+            <p class="hero-subtitle">Transform your Mac display into a Swiss-inspired timepiece. Luminescent night mode, curated dial themes, and live weather, distilled into the most beautiful screensaver you've ever seen.</p>
             <div class="hero-actions">
                 <a class="btn-primary" href="https://github.com/qwq-qwq/Chronoface/releases/latest/download/Chronoface.pkg">
                     Download Free
@@ -987,7 +1060,7 @@
         <div class="feature-card reveal">
             <div class="feature-number">16</div>
             <h3 class="feature-name">Dial Themes</h3>
-            <p class="feature-desc">From turquoise to noir — each palette inspired by iconic watch dial colours, with shadows and highlights for authentic depth.</p>
+            <p class="feature-desc">From turquoise to noir, each palette is inspired by iconic watch dial colours, with shadows and highlights for authentic depth.</p>
         </div>
         <div class="feature-card reveal">
             <div class="feature-number">14</div>
@@ -1019,7 +1092,7 @@
         <div class="night-text reveal">
             <p class="section-eyebrow">Luminescence</p>
             <h2 class="section-title">The dial<br>comes alive.</h2>
-            <p class="section-desc">Inspired by the glow of Super-LumiNova on high-end watch dials. When night falls — automatically or on command — every element transforms with adjustable luminescence.</p>
+            <p class="section-desc">Inspired by the glow of Super-LumiNova on high-end watch dials. When night falls, automatically or on command, every element transforms with adjustable luminescence.</p>
             <div class="lume-colors" id="lume-palette"></div>
         </div>
     </section>
@@ -1032,7 +1105,35 @@
         <p class="section-eyebrow">Colour Palette</p>
         <h2 class="section-title">16 curated dials.</h2>
         <p class="section-desc">Each theme is a considered palette with matched hand shadows, tick marks, and numerals. Dark dials glow. Light dials cast shadows.</p>
-        <img class="themes-image" src="themes-grid.jpg" alt="All 16 Chronoface dial themes, each rendered with its own ticks, hands and date window" width="2560" height="640" loading="lazy">
+        <picture>
+            <source media="(max-width: 640px)" srcset="themes-grid-mobile.jpg" width="1280" height="1280">
+            <img class="themes-image" src="themes-grid.jpg" alt="All 16 Chronoface dial themes, each rendered with its own ticks, hands and date window" width="2560" height="640" loading="lazy">
+        </picture>
+    </section>
+
+    <!-- Divider -->
+    <div class="divider"><div class="divider-line"></div></div>
+
+    <!-- Wallpaper Section -->
+    <section class="wallpaper-section reveal" id="wallpaper">
+        <p class="section-eyebrow">Your Wallpaper</p>
+        <h2 class="section-title">Bring your own view.</h2>
+        <p class="section-desc">Pick any image or pull in your current desktop wallpaper. An adjustable dim keeps the dial in focus, whatever sits behind it.</p>
+        <div class="wallpaper-frame">
+            <img id="wallpaper-shot" src="wallpaper-dusk.jpg" alt="Chronoface dial over a dusk landscape wallpaper" width="1600" height="1000" loading="lazy">
+        </div>
+        <div class="wallpaper-picker" role="group" aria-label="Sample wallpaper">
+            <button type="button" class="wallpaper-thumb active" aria-pressed="true" data-shot="wallpaper-dusk.jpg" data-alt="Chronoface dial over a dusk landscape wallpaper">
+                <img src="wallpaper-dusk.svg" alt="Dusk landscape" width="96" height="60" loading="lazy">
+            </button>
+            <button type="button" class="wallpaper-thumb" aria-pressed="false" data-shot="wallpaper-silk.jpg" data-alt="Chronoface dial over an abstract wallpaper of flowing colour">
+                <img src="wallpaper-silk.svg" alt="Flowing colour" width="96" height="60" loading="lazy">
+            </button>
+            <button type="button" class="wallpaper-thumb" aria-pressed="false" data-shot="wallpaper-orbit.jpg" data-alt="Chronoface dial over a night sky wallpaper with a planet horizon">
+                <img src="wallpaper-orbit.svg" alt="Night sky" width="96" height="60" loading="lazy">
+            </button>
+        </div>
+        <p class="wallpaper-note">Sample wallpapers drawn for this page. The dial is the real Chronoface renderer.</p>
     </section>
 
     <!-- Divider -->
@@ -1072,7 +1173,7 @@
             <div class="movement-card reveal">
                 <canvas class="movement-canvas" id="mv-mechanical"></canvas>
                 <h3>Mechanical</h3>
-                <p>8 beats per second — the measured heartbeat of a fine Swiss mechanical calibre.</p>
+                <p>8 beats per second: the measured heartbeat of a fine Swiss mechanical calibre.</p>
             </div>
             <div class="movement-card reveal">
                 <canvas class="movement-canvas" id="mv-digital"></canvas>
@@ -1082,7 +1183,7 @@
         </div>
     </section>
 
-    <!-- CTA Section -->
+    <!-- FAQ Section -->
     <section class="faq-section" id="faq">
         <div class="reveal">
             <p class="section-eyebrow">Questions</p>
@@ -1386,7 +1487,7 @@
             ctx.fill();
 
         } else {
-            // Day mode — turquoise theme
+            // Day mode: turquoise theme
             const theme = {
                 bg: C(0.69, 0.89, 0.89),
                 tick: C(0.08, 0.24, 0.28),
@@ -1647,7 +1748,7 @@
         ctx.stroke();
         ctx.restore();
 
-        // Second hand — the star of the show
+        // Second hand: the star of the show
         const sTip = polar(cx, cy, secAngle, R * 0.85);
         const sTail = polar(cx, cy, secAngle + Math.PI, R * 0.18);
         ctx.save();
@@ -1743,7 +1844,7 @@
     function fetchWeather(city) {
         const coords = CITY_COORDS[city];
         if (!coords) return;
-        weatherTempEl.textContent = '—°';
+        weatherTempEl.textContent = '--°';
         weatherCityEl.textContent = city;
         fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m`)
             .then(r => r.json())
@@ -1793,6 +1894,20 @@
     reveals.forEach((el, i) => {
         el.style.transitionDelay = `${i % 4 * 0.1}s`;
         observer.observe(el);
+    });
+
+    // ─── Wallpaper section: thumbnails swap the picture ─
+    const wallpaperShot = document.getElementById('wallpaper-shot');
+    const wallpaperThumbs = document.querySelectorAll('.wallpaper-thumb');
+    wallpaperThumbs.forEach(btn => {
+        btn.addEventListener('click', () => {
+            wallpaperThumbs.forEach(b => {
+                b.classList.toggle('active', b === btn);
+                b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+            });
+            wallpaperShot.src = btn.dataset.shot;
+            wallpaperShot.alt = btn.dataset.alt;
+        });
     });
 
     // ─── Smooth scroll for nav links ────────────────
