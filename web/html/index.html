@@ -115,7 +115,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: linear-gradient(to bottom, rgba(8,8,10,0.9) 0%, transparent 100%);
+            background: linear-gradient(to bottom, rgba(8,8,10,0.94) 0%, rgba(8,8,10,0.86) 60%, rgba(8,8,10,0) 100%);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             transition: background 0.4s;
@@ -422,70 +422,6 @@
             transform: translateY(0);
         }
 
-        /* ─── Features ───────────────────────────────── */
-
-        .features {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 2px;
-            padding: 0 48px 120px;
-        }
-
-        .feature-card {
-            position: relative;
-            padding: 48px 32px;
-            background: var(--surface);
-            overflow: hidden;
-            transition: background 0.4s;
-        }
-
-        .feature-card:hover {
-            background: var(--surface-raised);
-        }
-
-        .feature-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, var(--accent), transparent);
-            opacity: 0;
-            transition: opacity 0.4s;
-        }
-
-        .feature-card:hover::before {
-            opacity: 1;
-        }
-
-        .feature-number {
-            font-family: var(--serif);
-            font-size: 3rem;
-            font-weight: 400;
-            color: var(--text-dim);
-            line-height: 1;
-            margin-bottom: 32px;
-            transition: color 0.4s;
-        }
-
-        .feature-card:hover .feature-number {
-            color: var(--accent);
-        }
-
-        .feature-name {
-            font-size: 1.05rem;
-            font-weight: 500;
-            margin-bottom: 12px;
-        }
-
-        .feature-desc {
-            font-size: 0.85rem;
-            font-weight: 300;
-            color: var(--text-muted);
-            line-height: 1.65;
-        }
-
         /* ─── Night Mode Section ─────────────────────── */
 
         .night-section {
@@ -754,10 +690,6 @@
             border-color: rgba(255,255,255,0.08);
         }
 
-        .weather-display {
-            text-align: center;
-        }
-
         .weather-temp {
             font-family: var(--serif);
             font-size: 7rem;
@@ -944,28 +876,47 @@
             fill: currentColor;
         }
 
-        .install-note {
-            margin: 24px auto 0;
-            max-width: 560px;
-            font-size: 0.85rem;
-            line-height: 1.65;
-            color: var(--text-muted);
-            text-align: center;
+        .install-steps {
+            list-style: none;
+            counter-reset: step;
+            margin: 40px auto 0;
+            max-width: 500px;
+            text-align: left;
         }
 
-        .install-note code {
+        .install-steps li {
+            counter-increment: step;
+            position: relative;
+            padding-left: 44px;
+            font-size: 0.9375rem;
+            line-height: 1.6;
+            font-weight: 300;
+            color: var(--text-muted);
+        }
+
+        .install-steps li + li {
+            margin-top: 12px;
+        }
+
+        .install-steps li::before {
+            content: counter(step, decimal-leading-zero);
+            position: absolute;
+            left: 0;
+            top: 0.2em;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            color: var(--gold);
+        }
+
+        .install-steps code {
             font-family: 'SF Mono', 'Menlo', monospace;
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             background: rgba(255,255,255,0.04);
             border: 1px solid rgba(255,255,255,0.06);
             padding: 2px 6px;
             border-radius: 4px;
             color: var(--accent);
-        }
-
-        .install-note strong {
-            color: var(--text);
-            font-weight: 500;
         }
 
         /* ─── Footer ─────────────────────────────────── */
@@ -988,7 +939,9 @@
 
         footer .foot-links {
             display: flex;
-            gap: 28px;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px 28px;
         }
 
         footer .foot-links a {
@@ -1029,7 +982,6 @@
             nav { padding: 20px 28px; }
             section { padding: 80px 28px; }
             .hero { padding: 0 28px; }
-            .features { padding: 0 28px 80px; grid-template-columns: repeat(3, 1fr); }
             .divider { padding: 0 28px; }
         }
 
@@ -1053,18 +1005,14 @@
             .macbook-mockup {
                 width: min(360px, 100%);
             }
-            .features { grid-template-columns: 1fr; padding: 0 20px 64px; }
             .night-section { grid-template-columns: 1fr; text-align: center; gap: 40px; }
             .night-clock-wrap canvas { width: 280px; height: 280px; }
             .night-text { order: 1; }
-            .lume-colors { justify-content: center; }
+            .lume-colors { justify-content: center; max-width: 290px; margin-left: auto; margin-right: auto; }
             .cities-section {
                 grid-template-columns: 1fr;
                 gap: 40px;
             }
-            .city-list { justify-content: center; }
-            .weather-display { order: -1; }
-            .movement-grid { grid-template-columns: 1fr; }
             footer { flex-direction: column; gap: 20px; text-align: center; }
             .divider { padding: 0 20px; }
             .cta-section { padding: 96px 20px; }
@@ -1072,7 +1020,195 @@
 
         @media (max-width: 560px) {
             .cta-actions { flex-direction: column; gap: 12px; }
-            .cta-badge { align-items: flex-start; text-align: left; }
+        }
+
+        /* ─── Feature strip ──────────────────────────── */
+
+        .feature-strip {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 48px;
+        }
+
+        .feature-strip a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            padding: 40px 12px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            text-decoration: none;
+        }
+
+        .fs-num {
+            font-family: var(--serif);
+            font-size: 2.25rem;
+            line-height: 1;
+            height: 36px;
+            color: var(--gold);
+        }
+
+        .fs-num svg {
+            width: 36px;
+            height: 36px;
+            display: block;
+        }
+
+        .fs-label {
+            font-size: 0.9375rem;
+            font-weight: 300;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .fs-label::after {
+            content: " ↓";
+            color: var(--text-dim);
+            transition: color 0.3s;
+        }
+
+        .feature-strip a:hover .fs-label,
+        .feature-strip a:hover .fs-label::after {
+            color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .feature-strip {
+                grid-template-columns: 1fr 1fr;
+                padding: 0 20px;
+                margin-top: 8px;
+                border-top: 1px solid rgba(255,255,255,0.06);
+                border-bottom: 1px solid rgba(255,255,255,0.06);
+            }
+            .feature-strip a {
+                flex-direction: row;
+                justify-content: flex-start;
+                gap: 12px;
+                padding: 0;
+                height: 52px;
+                border: 0;
+            }
+            .fs-num { font-size: 1.375rem; height: auto; min-width: 30px; text-align: center; }
+            .fs-num svg { width: 24px; height: 24px; margin: 0 auto; }
+            .fs-label { font-size: 0.875rem; }
+        }
+
+        /* ─── Weather: a corner of the screen ────────── */
+
+        .cities-section {
+            grid-template-columns: minmax(0, 672px) minmax(0, 512px);
+            justify-content: center;
+        }
+
+        .weather-screen {
+            position: relative;
+            aspect-ratio: 16 / 10;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #072048;
+        }
+
+        /* The screen picture is enlarged and anchored to its lower right corner,
+           where the renderer puts the city and the temperature. */
+        .weather-zoom {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: 160%;
+            height: 160%;
+            container-type: size;
+        }
+
+        .weather-zoom img {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .weather-corner {
+            position: absolute;
+            right: 3.1%;
+            bottom: 5.2%;
+            text-align: right;
+            font-family: Futura, 'Outfit', sans-serif;
+            font-weight: 500;
+            line-height: 1.15;
+            color: #4fd0be;
+        }
+
+        .weather-corner .weather-city {
+            margin: 0;
+            font-size: 1.8cqh;
+            letter-spacing: 0;
+            text-transform: none;
+            color: inherit;
+            opacity: 0.5;
+        }
+
+        .weather-corner .weather-temp {
+            font-family: inherit;
+            font-size: 3.7cqh;
+            font-weight: 500;
+            line-height: 1.1;
+            color: inherit;
+            opacity: 0.72;
+        }
+
+        .city-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            max-width: 420px;
+        }
+
+        .city-tag {
+            height: 44px;
+            padding: 0 8px;
+            background: none;
+            font-family: inherit;
+        }
+
+        .cities-text .weather-note {
+            margin-top: 16px;
+        }
+
+        @media (max-width: 1024px) {
+            .cities-section { grid-template-columns: 1fr; gap: 32px; }
+            .cities-text { order: -1; display: contents; }
+            .cities-text > .section-eyebrow, .cities-text > .section-title, .cities-text > .section-desc { order: -1; }
+            .weather-screen { border-radius: 8px; max-width: 672px; width: 100%; margin: 0 auto; }
+            .city-list { margin: 0 auto; width: 100%; }
+            .cities-text .weather-note { margin-top: 0; text-align: center; }
+        }
+
+        /* ─── Movements: larger dials, the beat spelled out ─ */
+
+        .movement-section .section-desc { margin: 0 auto 48px; }
+        .movement-grid { max-width: 1080px; }
+        .movement-card { padding: 48px 28px 44px; }
+        .movement-canvas { width: 220px; height: 220px; margin-bottom: 28px; }
+        .movement-card h3 { margin-bottom: 10px; }
+
+        .movement-card .movement-rate {
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .movement-section .section-desc { margin-bottom: 32px; }
+            .movement-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .movement-card { padding: 24px 4px 22px; }
+            .movement-canvas { width: min(96px, 100%); height: auto; aspect-ratio: 1; margin-bottom: 14px; }
+            .movement-card h3 { font-size: clamp(0.9rem, 4.4vw, 1.05rem); margin-bottom: 8px; }
+            .movement-card .movement-rate { font-size: 0.5625rem; letter-spacing: 0.08em; margin-bottom: 0; }
+            .movement-card p:not(.movement-rate) { display: none; }
         }
     </style>
 </head>
@@ -1184,39 +1320,12 @@
     <div class="divider"><div class="divider-line"></div></div>
 
     <!-- Features -->
-    <section id="features" style="padding-bottom: 0;">
-        <div class="reveal">
-            <p class="section-eyebrow">Crafted Details</p>
-            <h2 class="section-title">Every pixel,<br>considered.</h2>
-        </div>
-    </section>
-
-    <div class="features">
-        <div class="feature-card reveal">
-            <div class="feature-number">16</div>
-            <h3 class="feature-name">Dial Themes</h3>
-            <p class="feature-desc">From turquoise to noir, each palette is inspired by iconic watch dial colours, with shadows and highlights for authentic depth.</p>
-        </div>
-        <div class="feature-card reveal">
-            <div class="feature-number">14</div>
-            <h3 class="feature-name">Lume Colors</h3>
-            <p class="feature-desc">Luminescent night mode with 14 glow colours and adjustable intensity. Designed to feel like Super-LumiNova in the dark.</p>
-        </div>
-        <div class="feature-card reveal">
-            <div class="feature-number">∞</div>
-            <h3 class="feature-name">Any City</h3>
-            <p class="feature-desc">Live weather wherever you are: search any city or use your Mac's location. Auto sunrise/sunset detection switches between day and night modes seamlessly.</p>
-        </div>
-        <div class="feature-card reveal">
-            <div class="feature-number">3</div>
-            <h3 class="feature-name">Movements</h3>
-            <p class="feature-desc">Quartz one-second ticks, an 8-beat mechanical sweep or a smooth digital glide: choose the second-hand motion that matches your temperament.</p>
-        </div>
-        <div class="feature-card reveal">
-            <div class="feature-number">+1</div>
-            <h3 class="feature-name">Your Wallpaper</h3>
-            <p class="feature-desc">Bring your own background. Pick any image or pull the current desktop wallpaper; an adjustable dim keeps the dial in focus.</p>
-        </div>
+    <div class="feature-strip reveal" id="features" role="navigation" aria-label="What is inside">
+        <a href="#nightmode"><span class="fs-num">14</span><span class="fs-label">Glow colours</span></a>
+        <a href="#themes"><span class="fs-num">16</span><span class="fs-label">Dial themes</span></a>
+        <a href="#wallpaper"><span class="fs-num"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="4.5" y="7.5" width="27" height="21" rx="2" stroke="currentColor" stroke-width="1.2"/><circle cx="12.5" cy="14.5" r="2.2" stroke="currentColor" stroke-width="1.2"/><path d="M5 25l8-7 6 5 4-3.5 8 6.5" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></span><span class="fs-label">Your wallpaper</span></a>
+        <a href="#cities"><span class="fs-num">∞</span><span class="fs-label">Any city</span></a>
+        <a href="#movement"><span class="fs-num">3</span><span class="fs-label">Movements</span></a>
     </div>
 
     <!-- Night Mode Section -->
@@ -1347,16 +1456,21 @@
 
     <!-- Cities Section -->
     <section class="cities-section" id="cities">
+        <div class="weather-screen reveal">
+            <div class="weather-zoom">
+                <img src="theme-ocean.jpg" alt="The lower right corner of the Chronoface screen with the city name and the current temperature" width="1472" height="920" loading="lazy">
+                <div class="weather-corner">
+                    <div class="weather-city">Kyiv</div>
+                    <div class="weather-temp" id="weather-temp">--°</div>
+                </div>
+            </div>
+        </div>
         <div class="cities-text reveal">
             <p class="section-eyebrow">Live Weather</p>
             <h2 class="section-title">Global,<br>at a glance.</h2>
-            <p class="section-desc">Live temperature for any city on Earth. Search by name or let your Mac find your location, and the auto mode calculates sunrise and sunset there with NOAA solar algorithms to toggle night mode perfectly.</p>
+            <p class="section-desc">The current temperature sits in the corner of the screen, for any city on Earth. Search by name or let your Mac find your location; sunrise and sunset there switch night mode on their own.</p>
             <div class="city-list" id="city-list"></div>
-        </div>
-        <div class="weather-display reveal">
-            <div class="weather-temp" id="weather-temp">--°</div>
-            <div class="weather-city">Kyiv</div>
-            <div class="weather-note">Live from Open-Meteo API</div>
+            <p class="weather-note">Sample cities. Live data from Open-Meteo.</p>
         </div>
     </section>
 
@@ -1368,23 +1482,26 @@
         <div class="reveal">
             <p class="section-eyebrow">Calibre</p>
             <h2 class="section-title">Three hearts.</h2>
-            <p class="section-desc">The second hand tells the story. Choose the beat that matches you.</p>
+            <p class="section-desc">One second hand. Three ways to move.</p>
         </div>
         <div class="movement-grid">
             <div class="movement-card reveal">
                 <canvas class="movement-canvas" id="mv-quartz"></canvas>
                 <h3>Quartz</h3>
-                <p>Crisp, decisive one-second jumps. Each tick marks an exact moment in time.</p>
+                <p class="movement-rate">1 step per second</p>
+                <p>A crisp, precise tick.</p>
             </div>
             <div class="movement-card reveal">
                 <canvas class="movement-canvas" id="mv-mechanical"></canvas>
                 <h3>Mechanical</h3>
-                <p>8 beats per second: the measured heartbeat of a fine Swiss mechanical calibre.</p>
+                <p class="movement-rate">8 steps per second</p>
+                <p>The measured beat of a mechanical watch.</p>
             </div>
             <div class="movement-card reveal">
                 <canvas class="movement-canvas" id="mv-digital"></canvas>
                 <h3>Digital</h3>
-                <p>Silky-smooth continuous sweep. The second hand glides around the dial without a single tick.</p>
+                <p class="movement-rate">Continuous sweep</p>
+                <p>A smooth, unbroken glide.</p>
             </div>
         </div>
     </section>
@@ -1404,12 +1521,28 @@
                     <p>Any Mac running macOS 13 Ventura or newer. The installer is universal and runs natively on both Apple Silicon and Intel Macs.</p>
                 </div>
                 <div class="faq-item">
+                    <h3>How do I turn it on after installing?</h3>
+                    <p>Open System Settings, go to Screen Saver and choose Chronoface. Themes, night mode and the city are set in the Chronoface app in Applications; on macOS 13 Ventura they open from the Screen Saver Options button in System Settings.</p>
+                </div>
+                <div class="faq-item">
                     <h3>How is it different from Fliqlo, Padbury Clock or Bauhaus Clock?</h3>
                     <p>Fliqlo and Padbury Clock are digital-style clocks. Chronoface is a true analog watch face with 16 curated dial themes, three movement styles and a luminescent night mode. And unlike paid clock screensavers such as Bauhaus Clock, it is completely free and open source.</p>
                 </div>
                 <div class="faq-item">
+                    <h3>Does it collect any data?</h3>
+                    <p>No. There are no analytics, accounts or tracking in the app or on this site. The app contacts two services only: Open-Meteo, for the weather and the city search, and this site, to check for updates. My Location asks macOS for your position once, to find your city, and only if you allow it.</p>
+                </div>
+                <div class="faq-item">
                     <h3>Does it need an internet connection?</h3>
-                    <p>No. The clock, night mode and sunrise/sunset calculations (NOAA solar algorithms) work fully offline. Only the optional live weather complication fetches data.</p>
+                    <p>No. The clock, night mode and sunrise/sunset calculations (NOAA solar algorithms) work fully offline. Only the optional live weather and the update check use the network.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>How do updates work?</h3>
+                    <p>The Chronoface app checks for updates on its own and offers to install them; Check for Updates in the app menu does it on demand. Every update is the same signed and notarized installer as the first download.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>How do I uninstall it?</h3>
+                    <p>Open the Chronoface app and choose Uninstall Chronoface from the app menu. It removes the app, the screen saver and their settings.</p>
                 </div>
                 <div class="faq-item">
                     <h3>Can I try it before installing?</h3>
@@ -1427,10 +1560,18 @@
           "acceptedAnswer": { "@type": "Answer", "text": "Yes. Chronoface is a free, open-source (MIT) minimalist clock screensaver for macOS. No subscriptions, no ads, no accounts. The full source code is on GitHub." } },
         { "@type": "Question", "name": "Which Macs does Chronoface support?",
           "acceptedAnswer": { "@type": "Answer", "text": "Any Mac running macOS 13 Ventura or newer. The installer is universal and runs natively on both Apple Silicon and Intel Macs." } },
+        { "@type": "Question", "name": "How do I turn Chronoface on after installing?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Open System Settings, go to Screen Saver and choose Chronoface. Themes, night mode and the city are set in the Chronoface app in Applications; on macOS 13 Ventura they open from the Screen Saver Options button in System Settings." } },
         { "@type": "Question", "name": "How is Chronoface different from Fliqlo, Padbury Clock or Bauhaus Clock?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Fliqlo and Padbury Clock are digital-style clocks. Chronoface is a true analog watch face with 16 curated dial themes, three movement styles and a luminescent night mode. Unlike paid clock screensavers such as Bauhaus Clock, it is completely free and open source." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "Fliqlo and Padbury Clock are digital-style clocks. Chronoface is a true analog watch face with 16 curated dial themes, three movement styles and a luminescent night mode. And unlike paid clock screensavers such as Bauhaus Clock, it is completely free and open source." } },
+        { "@type": "Question", "name": "Does Chronoface collect any data?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. There are no analytics, accounts or tracking in the app or on this site. The app contacts two services only: Open-Meteo, for the weather and the city search, and this site, to check for updates. My Location asks macOS for your position once, to find your city, and only if you allow it." } },
         { "@type": "Question", "name": "Does Chronoface need an internet connection?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. The clock, night mode and sunrise/sunset calculations work fully offline. Only the optional live weather complication fetches data." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The clock, night mode and sunrise/sunset calculations (NOAA solar algorithms) work fully offline. Only the optional live weather and the update check use the network." } },
+        { "@type": "Question", "name": "How do Chronoface updates work?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The Chronoface app checks for updates on its own and offers to install them; Check for Updates in the app menu does it on demand. Every update is the same signed and notarized installer as the first download." } },
+        { "@type": "Question", "name": "How do I uninstall Chronoface?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Open the Chronoface app and choose Uninstall Chronoface from the app menu. It removes the app, the screen saver and their settings." } },
         { "@type": "Question", "name": "Can I try Chronoface before installing?",
           "acceptedAnswer": { "@type": "Answer", "text": "Yes. The live web demo at chronoface.perek.rest runs the exact same dial geometry in the browser." } }
       ]
@@ -1453,14 +1594,13 @@
             </div>
             <div class="cta-badge">
                 <svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-                Universal installer · Notarized by Apple · macOS 13 Ventura and newer
+                macOS 13 or later · Apple Silicon and Intel · Notarized by Apple
             </div>
-            <p class="install-note">
-                Open the <code>.pkg</code> and follow the installer. It auto-detects your macOS:
-                modern <strong>App + screensaver extension</strong> on Sonoma and Tahoe,
-                legacy <code>.saver</code> on Ventura. Configure themes from the Chronoface app
-                in Applications; uninstall lives in the app menu.
-            </p>
+            <ol class="install-steps">
+                <li>Open the downloaded <code>.pkg</code> and follow the installer.</li>
+                <li>In System Settings, open Screen Saver and choose Chronoface.</li>
+                <li>Open Chronoface in Applications to pick a theme, night mode and your city.</li>
+            </ol>
         </div>
     </section>
 
@@ -1468,8 +1608,11 @@
     <footer>
         <div class="foot-logo">Chronoface</div>
         <div class="foot-links">
+            <a href="chronoface.html">Live Demo</a>
             <a href="https://github.com/qwq-qwq/Chronoface" target="_blank" rel="noopener">GitHub</a>
-            <a href="chronoface.html">Demo</a>
+            <a href="https://github.com/qwq-qwq/Chronoface/releases" target="_blank" rel="noopener">Releases</a>
+            <a href="https://github.com/qwq-qwq/Chronoface/issues" target="_blank" rel="noopener">Issues</a>
+            <a href="https://github.com/qwq-qwq/Chronoface/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
         </div>
     </footer>
 
@@ -1523,7 +1666,6 @@
 
     const THEME_ORDER = ['white','turquoise','glacier','ocean','tennis','signalBlue','salmon','yellow','beige','pistachio','lavender','rose','skyBlue','cream','slate','noir'];
 
-    const CITIES = ['Kyiv','Lviv','London','New York','Los Angeles','Paris','Berlin','Tokyo','Dubai','Istanbul','Bangkok','Singapore','Sydney','Toronto','Barcelona','Rome','Beijing','Seoul','Tel Aviv','Buenos Aires','Baku','Brussels'];
 
     const FONT = '"Futura", "Jost", "Century Gothic", sans-serif';
 
@@ -2018,30 +2160,14 @@
         lumePalette.appendChild(dot);
     });
 
-    // ─── City coordinates ──────────────────────────────
+    // ─── Sample cities for the live temperature ────────
     const CITY_COORDS = {
-        'Kyiv':         { lat: 50.4501, lon: 30.5234 },
-        'Lviv':         { lat: 49.8397, lon: 24.0297 },
-        'London':       { lat: 51.5074, lon: -0.1278 },
-        'New York':     { lat: 40.7128, lon: -74.0060 },
-        'Los Angeles':  { lat: 34.0522, lon: -118.2437 },
-        'Paris':        { lat: 48.8566, lon: 2.3522 },
-        'Berlin':       { lat: 52.5200, lon: 13.4050 },
-        'Tokyo':        { lat: 35.6762, lon: 139.6503 },
-        'Dubai':        { lat: 25.2048, lon: 55.2708 },
-        'Istanbul':     { lat: 41.0082, lon: 28.9784 },
-        'Bangkok':      { lat: 13.7563, lon: 100.5018 },
-        'Singapore':    { lat: 1.3521,  lon: 103.8198 },
-        'Sydney':       { lat: -33.8688, lon: 151.2093 },
-        'Toronto':      { lat: 43.6532, lon: -79.3832 },
-        'Barcelona':    { lat: 41.3874, lon: 2.1686 },
-        'Rome':         { lat: 41.9028, lon: 12.4964 },
-        'Beijing':      { lat: 39.9042, lon: 116.4074 },
-        'Seoul':        { lat: 37.5665, lon: 126.9780 },
-        'Tel Aviv':     { lat: 32.0853, lon: 34.7818 },
-        'Buenos Aires': { lat: -34.6037, lon: -58.3816 },
-        'Baku':         { lat: 40.4093, lon: 49.8671 },
-        'Brussels':     { lat: 50.8503, lon: 4.3517 }
+        'Kyiv':     { lat: 50.4501, lon: 30.5234 },
+        'London':   { lat: 51.5074, lon: -0.1278 },
+        'New York': { lat: 40.7128, lon: -74.0060 },
+        'Tokyo':    { lat: 35.6762, lon: 139.6503 },
+        'Dubai':    { lat: 25.2048, lon: 55.2708 },
+        'Sydney':   { lat: -33.8688, lon: 151.2093 }
     };
 
     const weatherTempEl = document.getElementById('weather-temp');
@@ -2065,8 +2191,9 @@
     // ─── City list ──────────────────────────────────
     const cityList = document.getElementById('city-list');
     let activeTag = null;
-    CITIES.forEach(city => {
-        const tag = document.createElement('div');
+    Object.keys(CITY_COORDS).forEach(city => {
+        const tag = document.createElement('button');
+        tag.type = 'button';
         tag.className = 'city-tag';
         tag.textContent = city;
         tag.style.cursor = 'pointer';
