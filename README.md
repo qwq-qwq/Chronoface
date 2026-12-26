@@ -1,6 +1,6 @@
 # Chronoface
 
-A minimalist **analog clock / watch face screensaver for macOS**: 16 dial themes, luminescent night mode, live weather, and a matching web demo. Free and open source; a no-cost alternative to paid clock screensavers like Bauhaus Clock or Fliqlo.
+A minimalist **analog clock / watch face screensaver for macOS**: 16 dial themes, luminescent night mode, live weather, and a matching web demo. Free and open source: an analog alternative to Fliqlo and Padbury Clock, and a no-cost one to paid clock screensavers like Bauhaus Clock.
 
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black?logo=apple)
 ![Swift 5](https://img.shields.io/badge/Swift-5-orange?logo=swift)
@@ -17,14 +17,17 @@ A minimalist **analog clock / watch face screensaver for macOS**: 16 dial themes
 
 ## Features
 
-- **16 dial themes** — from classic white and noir to pastel pistachio, lavender, salmon and ocean.
-- **3 movement styles** — smooth `Quartz` sweep, ticking `Mechanical`, and a clean `Digital` second hand.
-- **Night mode with lume** — 14 glow colors (amber, tritium-green, ice-cyan, …) for hour markers and hands when it gets dark.
-- **Day / Night / Auto** — auto mode computes local sunrise/sunset from your city (NOAA solar equations, no network calls).
-- **Optional date complication** — tiny date window that matches the theme.
-- **Adjustable glow intensity** in the settings panel.
+- **16 dial themes**: from classic white and noir to pastel pistachio, lavender, salmon and ocean.
+- **3 movement styles**: `Quartz` ticks once a second, `Mechanical` takes eight small steps a second, `Digital` sweeps smoothly.
+- **Night mode with lume**: 14 glow colors (amber, green, ice cyan, …) for the hands, hour marks and numerals when it gets dark.
+- **Day / Night / Auto**: auto mode computes local sunrise and sunset for your city (NOAA solar equations, no network calls).
+- **Live weather for any city**: search by name or use My Location; the temperature sits in the corner of the screen. Optional.
+- **Optional date complication**: a tiny date window that matches the theme.
+- **Adjustable glow intensity** in the settings.
 - **Custom background**: bring your own wallpaper. Pick any image, or pull your current desktop background, with an adjustable dim that keeps the dial in focus.
-- **Native macOS screen saver** (`.saver` bundle) plus a pixel-identical web version sharing the same geometry.
+- **Native and universal**: runs on Apple Silicon and Intel, macOS 13 Ventura and later. The installer is signed and notarized, and the app updates itself.
+- **Works offline**: only the optional weather and the update check use the network. No analytics, no accounts.
+- **Web version** with the same dial geometry: try it in the [live demo](https://chronoface.perek.rest/chronoface.html) before installing.
 
 ## Installation (screen saver)
 
@@ -58,37 +61,43 @@ Requires Xcode 15+ on macOS 13+.
 open Chronoface/Chronoface.xcodeproj
 ```
 
-Build the `Chronoface` target (⌘B). Xcode drops `Chronoface.saver` into the build
-directory — double-click it to install.
+Build the `ChronofaceApp` scheme for the app with the screen saver extension
+(macOS 14+), or the `Chronoface` scheme for the legacy bundle: Xcode drops
+`Chronoface.saver` into the build directory, double-click it to install.
 
 ## Web version
 
-The entire clock is reimplemented in vanilla JS/Canvas so the landing page and
-live demo are visually identical to the native screen saver. Source lives in
+The clock is reimplemented in vanilla JS/Canvas, so the landing page and the
+live demo draw the same dial as the native screen saver. Source lives in
 `web/html/`:
 
-- `index.html` — full interactive demo with the settings panel.
-- `landing.html` — marketing landing page (same clock, simpler chrome).
-- `chronoface.js` — rendering logic mirroring `ChronofaceView.swift`.
-- `style.css` — shared styles.
+- `index.html`: the landing page.
+- `chronoface.html`: the live demo, the whole clock with its settings panel.
+- `chronoface.js`: rendering logic of the demo, mirroring the Swift renderer.
+- `style.css`: styles of the demo.
 
 Any visual change to the screen saver should be mirrored in `chronoface.js`
-and vice versa.
+and in the previews of `index.html`, and vice versa.
 
 ## Repository layout
 
 ```
 Chronoface/
-  Chronoface/ChronofaceView.swift   # entire screen saver (themes, rendering, settings UI)
-  Chronoface/thumbnail.png          # preview shown in System Settings
-  Chronoface.xcodeproj/             # Xcode project
-web/html/                           # web demo + landing (mirrors the Swift rendering)
-generate_thumbnail.swift            # regenerates thumbnail.png from the native drawing code
-generate_icon.swift                 # regenerates the Chronoface.app icon set from app-icon-artwork.png
-generate_marketing_assets.swift     # regenerates og-image.jpg, og-square.jpg and themes-grid.jpg
-generate_landing_shots.sh           # regenerates the theme and wallpaper pictures of the landing page
-app-icon-artwork.png                # full-bleed 1024x1024 source artwork for the app icon
-Jenkinsfile                         # CI/CD for the web version (chronoface.perek.rest)
+  Chronoface/ChronofaceView.swift        # legacy .saver for macOS 13 (rendering, settings sheet)
+  Chronoface/thumbnail.png               # preview shown in System Settings
+  ChronofaceApp/                         # Chronoface.app: settings window, fullscreen preview, updates
+  ChronofaceExtension/                   # screen saver extension for macOS 14+
+  Chronoface.xcodeproj/                  # Xcode project (schemes Chronoface, ChronofaceApp, ChronofaceExtension)
+web/html/                                # landing page and live demo (mirror the Swift rendering)
+installer/build-pkg.sh                   # builds the universal .pkg installer
+CHANGELOG.md                             # release notes: the section of a version goes into its release
+generate_thumbnail.swift                 # regenerates thumbnail.png from the native drawing code
+generate_icon.swift                      # regenerates the Chronoface.app icon set from app-icon-artwork.png
+generate_marketing_assets.swift          # regenerates og-image.jpg, og-square.jpg and themes-grid.jpg
+generate_landing_shots.sh                # regenerates the theme and wallpaper pictures of the landing page
+app-icon-artwork.png                     # full-bleed 1024x1024 source artwork for the app icon
+.github/workflows/release.yml            # release build, signing and notarization on a v* tag
+Jenkinsfile                              # deploy of the web version (chronoface.perek.rest)
 ```
 
 ## Updating the preview thumbnail
@@ -120,7 +129,7 @@ Edit the artwork, not the generated PNGs.
 swift generate_marketing_assets.swift
 ```
 
-Produces two files from the same drawing code as the screen saver:
+Produces three files from the same drawing code as the screen saver:
 
 - `web/html/og-image.jpg` - 1200x630 social card: the Ocean dial alone in the middle, no text (search engines crop the preview to a square and advise against text in it). Referenced by `og:image` / `twitter:card` on the landing page.
 - `web/html/og-square.jpg` - the same dial as a square, named as `primaryImageOfPage` in the landing page's structured data: the thumbnail next to the search result.
