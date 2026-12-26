@@ -85,7 +85,7 @@ Chronoface/
 web/html/                           # web demo + landing (mirrors the Swift rendering)
 generate_thumbnail.swift            # regenerates thumbnail.png from the native drawing code
 generate_icon.swift                 # regenerates the Chronoface.app icon set from app-icon-artwork.png
-generate_marketing_assets.swift     # regenerates og-image.jpg and themes-grid.jpg
+generate_marketing_assets.swift     # regenerates og-image.jpg, og-square.jpg and themes-grid.jpg
 generate_landing_shots.sh           # regenerates the theme and wallpaper pictures of the landing page
 app-icon-artwork.png                # full-bleed 1024x1024 source artwork for the app icon
 Jenkinsfile                         # CI/CD for the web version (chronoface.perek.rest)
@@ -122,7 +122,8 @@ swift generate_marketing_assets.swift
 
 Produces two files from the same drawing code as the screen saver:
 
-- `web/html/og-image.jpg` - 1200x630 social card (Noir dial + amber lume), referenced by `og:image` / `twitter:card` on the landing page.
+- `web/html/og-image.jpg` - 1200x630 social card: the Ocean dial alone in the middle, no text (search engines crop the preview to a square and advise against text in it). Referenced by `og:image` / `twitter:card` on the landing page.
+- `web/html/og-square.jpg` - the same dial as a square, named as `primaryImageOfPage` in the landing page's structured data: the thumbnail next to the search result.
 - `web/html/themes-grid.jpg` - 8x2 strip of all 16 dial themes. Used as the README hero above and as the screenshot in the landing page's structured data.
 
 ```sh

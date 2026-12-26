@@ -2,7 +2,10 @@
 import AppKit
 
 // Generates marketing assets from the same drawing primitives as the screen saver:
-//   - web/html/og-image.jpg     (1200x630, Noir + amber lume, for og:image / twitter:card)
+//   - web/html/og-image.jpg     (1200x630, the Ocean dial alone in the middle,
+//                                for og:image / twitter:card)
+//   - web/html/og-square.jpg    (the same dial as a square: the image search engines are
+//                                pointed to for the thumbnail next to the result)
 //   - web/html/themes-grid.jpg  (8x2 strip of all 16 themes, used as the README hero and
 //                                as the screenshot in the landing page's structured data)
 //
@@ -184,10 +187,13 @@ func polar(_ cx: CGFloat, _ cy: CGFloat, _ angle: CGFloat, _ r: CGFloat) -> CGPo
     return CGPoint(x: cx + cos(a) * r, y: cy - sin(a) * r)
 }
 
-// Marketing time: classic 10:10:30
-let hourAngle: CGFloat   = ((10.0 + 10.0 / 60.0) / 12.0) * .pi * 2.0
-let minuteAngle: CGFloat = (10.0 / 60.0) * .pi * 2.0
-let secondAngle: CGFloat = (30.0 / 60.0) * .pi * 2.0
+// Marketing time: 10:08:33. The minute hand sits between 1 and 2 and the second hand between
+// 6 and 7, so no hand lies on a numeral. The date is fixed too: a rerun on another day must
+// not change the pictures.
+let hourAngle: CGFloat   = ((10.0 + 8.0 / 60.0) / 12.0) * .pi * 2.0
+let minuteAngle: CGFloat = (8.55 / 60.0) * .pi * 2.0
+let secondAngle: CGFloat = (33.0 / 60.0) * .pi * 2.0
+let marketingDay = 26
 
 // MARK: - Clock drawing (drop-in mirror of ChronofaceView for one rect)
 
@@ -420,7 +426,7 @@ func drawDateWindow(
     ctx: CGContext, cx: CGFloat, cy: CGFloat, radius: CGFloat,
     theme: MarketingTheme, isNight: Bool, lumeColor: NSColor, glow: CGFloat
 ) {
-    let day = Calendar.current.component(.day, from: Date())
+    let day = marketingDay
     let text = "\(day)" as NSString
 
     let fontSize = radius * 0.075
@@ -527,92 +533,34 @@ func saveJPEG(_ image: NSImage, to path: String, quality: CGFloat = 0.88) {
     print("Wrote \(path)")
 }
 
-// MARK: - OG image: Noir + amber lume, clock left, type right (1200x630)
+// MARK: - Dial cards: one dial alone in the middle
+//
+// No text on purpose. Search engines crop the preview to a square on their own and advise
+// against text in it: with the old "clock left, type right" card the search thumbnail showed
+// a cut-off wordmark and no clock. The title and description of a shared link come from the
+// page's meta tags, so the picture only has to show the product.
 
-func renderOGImage(to path: String) {
-    let w: CGFloat = 1200
-    let h: CGFloat = 630
+func renderDialCard(to path: String, width w: CGFloat, height h: CGFloat,
+                    themeName: String = "Noir", isNight: Bool = true, fill: CGFloat = 0.94) {
     let image = NSImage(size: NSSize(width: w, height: h))
     image.lockFocus()
     guard let ctx = NSGraphicsContext.current?.cgContext else {
-        print("No context for OG image"); exit(1)
+        print("No context for \(path)"); exit(1)
     }
 
-    // Background: very dark with subtle radial vignette
-    let noir = NSColor(displayP3Red: 0.04, green: 0.04, blue: 0.05, alpha: 1.0)
-    ctx.setFillColor(noir.cgColor)
+    // One flat background, the same as the dial's own: no visible panel around the clock.
+    let theme = THEMES.first { $0.name == themeName }!
+    let background = isNight ? NSColor.black : theme.background
+    ctx.setFillColor(background.cgColor)
     ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
 
-    let cs = CGColorSpaceCreateDeviceRGB()
-    if let g = CGGradient(colorsSpace: cs,
-                          colors: [
-                            NSColor(displayP3Red: 0.10, green: 0.07, blue: 0.03, alpha: 0.55).cgColor,
-                            NSColor.clear.cgColor] as CFArray,
-                          locations: [0.0, 1.0]) {
-        ctx.drawRadialGradient(g,
-                               startCenter: CGPoint(x: 315, y: h / 2), startRadius: 0,
-                               endCenter: CGPoint(x: 315, y: h / 2), endRadius: 380,
-                               options: .drawsAfterEndLocation)
-    }
-
-    let noirTheme = THEMES.first { $0.name == "Noir" }!
-    let clockRect = CGRect(x: 30, y: 30, width: 570, height: 570)
+    let clockSide = min(w, h) * fill
+    let clockRect = CGRect(x: (w - clockSide) / 2, y: (h - clockSide) / 2,
+                           width: clockSide, height: clockSide)
     drawClock(ctx: ctx, rect: clockRect,
-              theme: noirTheme, isNight: true,
+              theme: theme, isNight: isNight,
               lumeColor: amberLume, glow: 0.85,
               showDate: true)
-
-    // Right column: wordmark + tagline + URL
-    let textX: CGFloat = 660
-    let serifSize: CGFloat = 84
-    let wordmarkFont = NSFont(name: "Futura-Bold", size: serifSize)
-        ?? NSFont.boldSystemFont(ofSize: serifSize)
-    let title = "Chronoface" as NSString
-    let titleAttrs: [NSAttributedString.Key: Any] = [
-        .font: wordmarkFont,
-        .foregroundColor: NSColor(displayP3Red: 0.92, green: 0.89, blue: 0.83, alpha: 1.0),
-        .kern: 1.5
-    ]
-    title.draw(at: CGPoint(x: textX, y: 390), withAttributes: titleAttrs)
-
-    // Accent line in amber
-    let accent = NSColor(displayP3Red: 0.78, green: 0.66, blue: 0.49, alpha: 1.0)
-    ctx.setFillColor(accent.cgColor)
-    ctx.fill(CGRect(x: textX, y: 365, width: 56, height: 2))
-
-    // Tagline
-    let taglineFont = NSFont(name: "Futura-Medium", size: 30)
-        ?? NSFont.systemFont(ofSize: 30, weight: .medium)
-    let tagline1 = "Swiss-inspired analog" as NSString
-    let tagline2 = "screensaver for macOS." as NSString
-    let taglineAttrs: [NSAttributedString.Key: Any] = [
-        .font: taglineFont,
-        .foregroundColor: NSColor(displayP3Red: 0.78, green: 0.78, blue: 0.74, alpha: 1.0)
-    ]
-    tagline1.draw(at: CGPoint(x: textX, y: 290), withAttributes: taglineAttrs)
-    tagline2.draw(at: CGPoint(x: textX, y: 250), withAttributes: taglineAttrs)
-
-    // Feature line
-    let metaFont = NSFont(name: "Futura-Medium", size: 18)
-        ?? NSFont.systemFont(ofSize: 18, weight: .medium)
-    let meta = "16 dial themes · luminescent night mode · live weather" as NSString
-    let metaAttrs: [NSAttributedString.Key: Any] = [
-        .font: metaFont,
-        .foregroundColor: NSColor(displayP3Red: 0.55, green: 0.50, blue: 0.42, alpha: 1.0),
-        .kern: 0.5
-    ]
-    meta.draw(at: CGPoint(x: textX, y: 180), withAttributes: metaAttrs)
-
-    // URL pill
-    let urlFont = NSFont(name: "Futura-Bold", size: 20)
-        ?? NSFont.boldSystemFont(ofSize: 20)
-    let url = "chronoface.perek.rest" as NSString
-    let urlAttrs: [NSAttributedString.Key: Any] = [
-        .font: urlFont,
-        .foregroundColor: accent,
-        .kern: 1.0
-    ]
-    url.draw(at: CGPoint(x: textX, y: 110), withAttributes: urlAttrs)
 
     image.unlockFocus()
     saveJPEG(image, to: path)
@@ -682,6 +630,7 @@ func renderThemesGrid(to path: String) {
 // MARK: - Entry
 
 let cwd = FileManager.default.currentDirectoryPath
-renderOGImage(to: "\(cwd)/web/html/og-image.jpg")
+renderDialCard(to: "\(cwd)/web/html/og-image.jpg", width: 1200, height: 630, themeName: "Ocean", isNight: false)
+renderDialCard(to: "\(cwd)/web/html/og-square.jpg", width: 600, height: 600, themeName: "Ocean", isNight: false, fill: 1.0)
 renderThemesGrid(to: "\(cwd)/web/html/themes-grid.jpg")
 print("Done.")
