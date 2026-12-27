@@ -1,21 +1,28 @@
 # Chronoface
 
-A minimalist **analog clock / watch face screensaver for macOS**: 16 dial themes, luminescent night mode, live weather, and a matching web demo. Free and open source: an analog alternative to Fliqlo and Padbury Clock, and a no-cost one to paid clock screensavers like Bauhaus Clock.
+A free, open-source **analog clock screensaver for macOS**, with 16 dial themes, luminescent night mode, live weather and your own wallpaper.
 
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black?logo=apple)
-![Swift 5](https://img.shields.io/badge/Swift-5-orange?logo=swift)
-![License: MIT](https://img.shields.io/badge/License-MIT-green)
+[![Latest release](https://img.shields.io/github/v/release/qwq-qwq/Chronoface?label=release&color=blue)](../../releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
+**[Download for Mac (.pkg)](https://github.com/qwq-qwq/Chronoface/releases/latest/download/Chronoface.pkg)** · [Live demo](https://chronoface.perek.rest/chronoface.html) · [Website](https://chronoface.perek.rest) · [Releases](../../releases)
+
+Universal installer for Apple Silicon and Intel, signed and notarized by Apple.
 
 <p align="center">
-  <img src="web/html/themes-grid.jpg" alt="All 16 Chronoface dial themes" width="900">
+  <a href="https://chronoface.perek.rest/chronoface.html"><img src="docs/readme-hero.png" alt="Chronoface analog clock screensaver for macOS: the Ocean dial, night mode with a glowing dial, and the dial over your own wallpaper" width="900"></a>
 </p>
 
-## Links
+## Get started
 
-- [Landing page](https://chronoface.perek.rest)
-- [Live demo](https://chronoface.perek.rest/chronoface.html) - the entire screen saver running in a browser tab.
+1. Open the downloaded `Chronoface.pkg` and follow the installer.
+2. Choose Chronoface as your screen saver: in System Settings open **Screen Saver** (on the newest macOS it is **Wallpaper → Screen Saver…**) and pick Chronoface.
+3. Open **Chronoface** in Applications to pick a theme, night mode and your city. On macOS 13 Ventura there is no app: use **Screen Saver Options…** in System Settings.
 
 ## Features
+
+Chronoface is an analog alternative to Fliqlo and Padbury Clock, and a no-cost one to paid clock screensavers like Bauhaus Clock.
 
 - **16 dial themes**: from classic white and noir to pastel pistachio, lavender, salmon and ocean.
 - **3 movement styles**: `Quartz` ticks once a second, `Mechanical` takes eight small steps a second, `Digital` sweeps smoothly.
@@ -29,7 +36,18 @@ A minimalist **analog clock / watch face screensaver for macOS**: 16 dial themes
 - **Works offline**: only the optional weather and the update check use the network. No analytics, no accounts.
 - **Web version** with the same dial geometry: try it in the [live demo](https://chronoface.perek.rest/chronoface.html) before installing.
 
-## Installation (screen saver)
+### All 16 dial themes
+
+<p align="center">
+  <img src="web/html/themes-grid.jpg" alt="All 16 Chronoface dial themes" width="900">
+</p>
+
+## Listed in
+
+[![Listed on OpenMacApps](https://openmacapps.com/badge.svg)](https://openmacapps.com/apps/chronoface/)
+[![Mentioned in Awesome Swift macOS Apps](https://awesome.re/mentioned-badge.svg)](https://github.com/jaywcjlove/awesome-swift-macos-apps)
+
+## Installation in detail
 
 ### From a release build (recommended)
 
@@ -37,7 +55,8 @@ A minimalist **analog clock / watch face screensaver for macOS**: 16 dial themes
 2. On **macOS 14 Sonoma and later** the installer puts **Chronoface.app** in
    `/Applications` (with the screen saver extension) and opens it automatically so
    you can set theme, movement, night mode and city right away.
-3. Enable it in **System Settings → Screen Saver → Chronoface**.
+3. Enable it in **System Settings → Screen Saver → Chronoface** (on the newest
+   macOS: **System Settings → Wallpaper → Screen Saver…**).
 4. To change settings later, open **Chronoface.app** again (there is no
    "Options…" button in System Settings: the modern screen saver extension format
    has no API for one, so configuration lives in the app, the same approach
@@ -54,6 +73,8 @@ double-click `Chronoface.saver`. This installs only the legacy bundle (best on
 macOS 13; on Sonoma the app + extension build behaves better).
 
 ### Build from source
+
+![Swift 5](https://img.shields.io/badge/Swift-5-orange?logo=swift)
 
 Requires Xcode 15+ on macOS 13+.
 
@@ -94,7 +115,8 @@ CHANGELOG.md                             # release notes: the section of a versi
 generate_thumbnail.swift                 # regenerates thumbnail.png from the native drawing code
 generate_icon.swift                      # regenerates the Chronoface.app icon set from app-icon-artwork.png
 generate_marketing_assets.swift          # regenerates og-image.jpg, og-square.jpg and themes-grid.jpg
-generate_landing_shots.sh                # regenerates the theme and wallpaper pictures of the landing page
+generate_landing_shots.sh                # regenerates the theme and wallpaper pictures of the landing page and docs/readme-hero.png
+docs/readme-hero.png                     # picture at the top of this README
 app-icon-artwork.png                     # full-bleed 1024x1024 source artwork for the app icon
 .github/workflows/release.yml            # release build, signing and notarization on a v* tag
 Jenkinsfile                              # deploy of the web version (chronoface.perek.rest)
@@ -133,19 +155,23 @@ Produces three files from the same drawing code as the screen saver:
 
 - `web/html/og-image.jpg` - 1200x630 social card: the Ocean dial alone in the middle, no text (search engines crop the preview to a square and advise against text in it). Referenced by `og:image` / `twitter:card` on the landing page.
 - `web/html/og-square.jpg` - the same dial as a square, named as `primaryImageOfPage` in the landing page's structured data: the thumbnail next to the search result.
-- `web/html/themes-grid.jpg` - 8x2 strip of all 16 dial themes. Used as the README hero above and as the screenshot in the landing page's structured data.
+- `web/html/themes-grid.jpg` - 8x2 strip of all 16 dial themes. Shown in the Features section above and used as the screenshot in the landing page's structured data.
 
 ```sh
 bash generate_landing_shots.sh
 ```
 
-Renders the screen pictures of the landing page with the real screen saver
-renderer (`ChronofaceExtension/ChronofaceCore.swift`):
+Renders the screen pictures of the landing page and of this README with the real
+screen saver renderer (`ChronofaceExtension/ChronofaceCore.swift`):
 
 - `web/html/theme-<name>.jpg` - one 16:10 screen per dial theme, shown by the palette of the "Colour Palette" section.
 - `web/html/wallpaper-<name>.jpg` - the dial in wallpaper mode over `web/html/wallpaper-<name>.svg` (sample wallpapers), for the "Your Wallpaper" section.
 
+- `docs/readme-hero.png` - the picture at the top of this README: the Ocean dial large, night mode and wallpaper mode small, on a transparent canvas.
+
 Re-run the script after any change to the dial geometry or to the themes.
+`bash generate_landing_shots.sh readme` writes only the README picture,
+`bash generate_landing_shots.sh landing` only the landing ones.
 
 ## License
 
