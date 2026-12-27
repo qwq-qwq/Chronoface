@@ -11,7 +11,7 @@ A free, open-source **analog clock screensaver for macOS**, with 16 dial themes,
 Universal installer for Apple Silicon and Intel, signed and notarized by Apple.
 
 <p align="center">
-  <a href="https://chronoface.perek.rest/chronoface.html"><img src="docs/readme-hero.png" alt="Chronoface analog clock screensaver for macOS: the Ocean dial, night mode with a glowing dial, and the dial over your own wallpaper" width="900"></a>
+  <img src="docs/readme-hero.png" alt="Chronoface analog clock screensaver for macOS: the Ocean dial, night mode with a glowing dial, and the dial over your own wallpaper" width="900">
 </p>
 
 ## Get started
