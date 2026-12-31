@@ -10,7 +10,9 @@ import UniformTypeIdentifiers
 // shape from Apple's template: an 824x824 continuous-corner rounded rect
 // (radius 185.4) centred on a 1024x1024 canvas, with transparent margins and a
 // soft drop shadow. Then every size listed in the asset catalog is written,
-// plus a 128 px copy for the web demo (web/html/app-icon.png).
+// plus the web copies: web/html/app-icon.png (128 px, web demo buttons),
+// web/html/apple-touch-icon.png (180 px, opaque and full-bleed) and
+// web/html/favicon.ico (16, 32 and 48 px, drawn from web/html/favicon.svg).
 //
 // Run from the repository root:  swift generate_icon.swift
 
@@ -165,3 +167,63 @@ webContext.draw(master, in: CGRect(x: 0, y: 0, width: webPixels, height: webPixe
 guard let webIcon = webContext.makeImage() else { fatalError("Cannot render \(webIconPath)") }
 writePNG(webIcon, to: webIconPath)
 print("\(webIconPath): \(webPixels)x\(webPixels)")
+
+// apple-touch-icon.png: iOS rounds the corners itself and paints transparency black,
+// so this one is opaque, has no margins or shadow, and the artwork's white corners
+// are covered with its own background colour.
+let touchIconPath = "web/html/apple-touch-icon.png"
+let touchPixels = 180
+let touchContext = makeContext(size: touchPixels, colorSpace: colorSpace)
+let touchRect = CGRect(x: 0, y: 0, width: touchPixels, height: touchPixels)
+touchContext.setFillColor(CGColor(srgbRed: 16 / 255, green: 16 / 255, blue: 18 / 255, alpha: 1))
+touchContext.fill(touchRect)
+touchContext.addPath(continuousRoundedRect(touchRect, radius: CGFloat(touchPixels) * 0.24))
+touchContext.clip()
+touchContext.draw(artwork, in: touchRect.insetBy(dx: -1, dy: -1))
+guard let touchIcon = touchContext.makeImage() else { fatalError("Cannot render \(touchIconPath)") }
+writePNG(touchIcon, to: touchIconPath)
+print("\(touchIconPath): \(touchPixels)x\(touchPixels)")
+
+// favicon.ico: the same mark as favicon.svg for clients that only ask for /favicon.ico.
+// An ICO file is a 6-byte header, a 16-byte entry per size, then the PNG images.
+let faviconPath = "web/html/favicon.ico"
+guard let faviconSVG = NSImage(contentsOfFile: "web/html/favicon.svg") else {
+    fatalError("Cannot read web/html/favicon.svg")
+}
+
+func pngData(_ image: CGImage) -> Data {
+    let data = NSMutableData()
+    guard let dest = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else {
+        fatalError("Cannot encode a PNG")
+    }
+    CGImageDestinationAddImage(dest, image, nil)
+    guard CGImageDestinationFinalize(dest) else { fatalError("Cannot encode a PNG") }
+    return data as Data
+}
+
+func littleEndian<T: FixedWidthInteger>(_ value: T) -> Data {
+    withUnsafeBytes(of: value.littleEndian) { Data($0) }
+}
+
+let faviconSizes = [16, 32, 48]
+let faviconImages: [Data] = faviconSizes.map { size in
+    let ctx = makeContext(size: size, colorSpace: colorSpace)
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
+    faviconSVG.draw(in: NSRect(x: 0, y: 0, width: size, height: size))
+    NSGraphicsContext.restoreGraphicsState()
+    guard let image = ctx.makeImage() else { fatalError("Cannot render \(faviconPath)") }
+    return pngData(image)
+}
+
+var ico = littleEndian(UInt16(0)) + littleEndian(UInt16(1)) + littleEndian(UInt16(faviconSizes.count))
+var imageOffset = 6 + 16 * faviconSizes.count
+for (size, data) in zip(faviconSizes, faviconImages) {
+    ico += Data([UInt8(size), UInt8(size), 0, 0])           // width, height, palette, reserved
+    ico += littleEndian(UInt16(1)) + littleEndian(UInt16(32)) // colour planes, bits per pixel
+    ico += littleEndian(UInt32(data.count)) + littleEndian(UInt32(imageOffset))
+    imageOffset += data.count
+}
+faviconImages.forEach { ico += $0 }
+do { try ico.write(to: URL(fileURLWithPath: faviconPath)) } catch { fatalError("Cannot write \(faviconPath): \(error)") }
+print("\(faviconPath): \(faviconSizes.map(String.init).joined(separator: ", ")) px")

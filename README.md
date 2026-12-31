@@ -142,7 +142,9 @@ Clips `app-icon-artwork.png` to the macOS icon shape (an 824x824
 continuous-corner rounded rect on a 1024x1024 canvas, transparent margins,
 soft drop shadow) and writes every size of
 `Chronoface/ChronofaceApp/Assets.xcassets/AppIcon.appiconset`, plus the
-128 px `web/html/app-icon.png` used by the web demo's download buttons.
+web copies: the 128 px `web/html/app-icon.png` used by the web demo's download
+buttons, the opaque 180 px `web/html/apple-touch-icon.png`, and
+`web/html/favicon.ico` drawn from `web/html/favicon.svg`.
 Edit the artwork, not the generated PNGs.
 
 ## Regenerating marketing assets
